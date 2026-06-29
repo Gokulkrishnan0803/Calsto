@@ -1,0 +1,25 @@
+{
+  "name": "react-project",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "prepare": "node Prepare_Build_Script.js",
+    "serve": "npx serve -s build -l 4321",
+    "clean": "rimraf build",
+    "build:auth": "cd auth && npm run build",
+    "copy:auth": "cpx \"auth/dist/**/*\" build/mfp/auth",
+    "build:mes": "cd mes && npm run build",
+    "copy:mes": "cpx \"mes/dist/**/*\" build/mfp/mes",
+    "build:container": "cd container && npm run build",
+    "copy:container": "cpx \"container/dist/**/*\" build",
+    "build:all": "npm run clean && npm run build:auth && npm run build:mes && npm run build:container && npm run copy:auth && npm run copy:mes && npm run copy:container && cpx \"web.config\" build/"
+  },
+  "devDependencies": {
+    "cpx": "^1.5.0",
+    "cross-env": "^10.0.0",
+    "rimraf": "^5.0.10"
+  },
+  "dependencies": {
+    "serve": "^14.2.5"
+  }
+}

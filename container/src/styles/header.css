@@ -1,0 +1,20 @@
+.blink-green {
+  animation: blinkGreen 2s ease-in-out infinite;
+  
+}
+
+/* Fade-in / Fade-out green blinking */
+@keyframes blinkGreen {
+  0% {
+    opacity: 1;
+    box-shadow: 0 0 4px rgba(0, 255, 0, 0.5);
+  }
+  50% {
+    opacity: 0.4;
+    box-shadow: 0 0 10px rgba(0, 255, 0, 0.9);
+  }
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 4px rgba(0, 255, 0, 0.5);
+  }
+}

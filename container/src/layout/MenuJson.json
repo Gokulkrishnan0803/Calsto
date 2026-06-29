@@ -1,0 +1,100 @@
+[
+  {
+    "key": "home",
+    "icon": "HomeOutlined",
+    "label": "Home",
+    "path": "/home",
+    "description": "Access the main dashboard for an overview of operations.",
+    "category": "Dashboard",
+    "permission": [
+      ""
+    ]
+  },
+  {
+    "key": "tv_displays",
+    "icon": "DesktopOutlined",
+    "label": "TV",
+    "path": "/tv_display/1",
+    "description": "View comprehensive analytics and reports specific to TV.",
+    "category": "Dashboard",
+    "permission": [
+      ""
+    ],
+    "children": [
+      {
+        "key": "tv_display1", 
+        "label": "TV 1x1",
+        "path": "/tv_display/1",
+        "description": "View comprehensive analytics and reports specific to TV.",
+        "category": "Dashboard",
+        "permission": [
+          ""
+        ]
+      },
+      {
+        "key": "tv_display2", 
+        "label": "TV 1x2",
+        "path": "/tv_display/2",
+        "description": "View comprehensive analytics and reports specific to TV.",
+        "category": "Dashboard",
+        "permission": [
+          ""
+        ]
+      },
+      {
+        "key": "tv_display3", 
+        "label": "TV 3x4",
+        "path": "/tv_display/3",
+        "description": "View comprehensive analytics and reports specific to TV.",
+        "category": "Dashboard",
+        "permission": [
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "key": "dashboard",
+    "icon": "DashboardOutlined",
+    "label": "Dashboard",
+    "path": "/dashboard",
+    "description": "View comprehensive analytics and reports.",
+    "category": "dashboard",
+    "permission": [
+      ""
+    ]
+  },
+  {
+    "key": "settings",
+    "icon": "SettingOutlined",
+    "label": "Settings",
+    "path": "/settings",
+    "description": "Manage the server credentails, applications and reports.",
+    "category": "settings",
+    "permission": [
+      ""
+    ]
+  },
+  {
+    "key": "dynamic_menu",
+    "icon": "MenuOutlined",
+    "label": "Menu(s)",
+    "path": "/dynamic_menu/menu",
+    "description": "Dynamically handle app menu sections.",
+    "category": "Dynamic",
+    "permission": [
+      "fede"
+    ]
+  },
+  {
+    "key": "dynamic_pageconfig",
+    "icon": "ContainerOutlined",
+    "label": "Page Config",
+    "path": "/dynamic_menu/pageconfig",
+    "description": "Dynamically handle page design and scripts.",
+    "category": "Dynamic",
+    "permission": [
+      "dfede"
+    ]
+  }
+]
