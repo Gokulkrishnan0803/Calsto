@@ -30,7 +30,7 @@ import LotScreen from "./LotScreen";
 import ProjectDetails from "./ProjectDet";
 import Navbar from "./Navbar";
 import { useLocation } from "react-router-dom";
-import { getFixtureData, setSetup, updateFixId, updateFixtureData, updateFixtureStatus } from "../../services/api";
+import { getFixtureData, setSetup, updateFix, updateFixId, updateFixtureData, updateFixtureStatus } from "../../services/api";
 import {
     PlusOutlined,
     MenuFoldOutlined,
@@ -218,7 +218,7 @@ export default function Design() {
                     // , "VolumePerDay"
                     // , "CycleTimePerPart"
                     // , "PrimaryMachine"
-                    , "ProjectOwner"
+                    // , "ProjectOwner"
                     // , "ProductionTeam"
                     // , "QualityTeam"
                     // , "FoundryTeam"
@@ -243,7 +243,6 @@ export default function Design() {
                     PartName: "Part Name",
                     FixtureOwner: "Fixture Owner",
                     CustomerPONumber: "PO Number",
-                    ProjectOwner: "Project Owner",
                     SampleLocation: "Sample Location",
                     DesignRequiredDate: "Design Required Date",
                     SampleSubmissionDate: "Sample Submission Date",
@@ -253,18 +252,17 @@ export default function Design() {
                     NewFixture: "Status",
                 };
                 const columnWidths = {
-                    GID: 60,
-                    Customer: 200,
-                    PartName: 250,
-                    FixtureOwner: 180,
-                    CustomerPONumber: 180,
-                    ProjectOwner: 180,
-                    SampleLocation: 180,
-                    DesignRequiredDate: 180,
-                    SampleSubmissionDate: 180,
-                    TotalNewFixtures: 140,
-                    TotalDuplication: 150,
-                    NetFixtures: 140,
+                    GID: 80,
+                    Customer: 270,
+                    PartName: 100,
+                    FixtureOwner: 30,
+                    CustomerPONumber: 170,
+                    SampleLocation: 130,
+                    DesignRequiredDate: 150,
+                    SampleSubmissionDate: 150,
+                    TotalNewFixtures: 120,
+                    TotalDuplication: 100,
+                    NetFixtures: 120,
                     NewFixture: 120,
                 };
                 const dynamicCols = requiredKeys.map(
@@ -272,7 +270,8 @@ export default function Design() {
                         field: key, // API/Database field name
 
                         headerName: columnNames[key] || key, // UI display name
-                        width: columnWidths[key] || 180,
+                        width: columnWidths[key],
+                        minWidth: columnWidths[key],
                         sortable: true,
                         filter: getFilterType(key),
                         floatingFilter: true,
@@ -319,17 +318,53 @@ export default function Design() {
 
                             return baseStyle;
                         },
+
+                        cellRenderer:
+                            key === "NewFixture"
+                                ? (params) => {
+                                    const colors = {
+                                        Raised: "orange",
+                                        Rejected: "red",
+                                        Accepted: "green",
+                                        Assign: "blue",
+                                        Scheduled: "blue",
+                                    };
+
+                                    return (
+                                        <div style={{ display: "flex", alignItems: "center" }}>
+                                            <Tag color={colors[params.value] || "default"}
+                                                style={{
+                                                    borderRadius: "10px",
+                                                    padding: "4px 12px",
+                                                    fontWeight: 600,
+                                                    fontSize: "14px",
+                                                    minWidth: "100px",
+                                                    textAlign: "center",
+                                                    display: "inline-block",
+                                                    cursor: "default",
+                                                }}>
+                                                {params.value}
+                                            </Tag>
+                                        </div>
+                                    );
+                                }
+                                : undefined,
+                        cellStyle: (params) => ({
+                            fontWeight: 400,
+                            display: "flex",
+                            justifyContent: "center",
+                        }),
                         flex: 1,
 
                         valueFormatter: (params) => {
                             if (
                                 key
                                     .toLowerCase()
-                                    .includes("date") 
-                             
+                                    .includes("date")
+
                             ) {
                                 return params.value
-                                    
+
                             }
 
                             return (
@@ -343,21 +378,23 @@ export default function Design() {
                     headerName: "Action",
                     field: "action",
                     width: 100,
-                    cellStyle: {
+                    cellStyle: (params) => ({
+                        fontWeight: 400,
                         display: "flex",
                         justifyContent: "center",
-                        alignItems: "center",
-                    },
+                    }),
                     cellRenderer: (params) => {
                         const { NewFixture } = params.data;
-
+                        // const colors = {
+                        //     Raised: "orange",
+                        //     Rejected: "red",
+                        //     Accepted: "green",
+                        //     Assign: "blue",
+                        //     Scheduled: "blue",
+                        // };
                         return (
                             <Space>
-
-
-                                   
-
-                                {NewFixture === "Rejected" ? 
+                                {NewFixture === "Rejected" ?
                                     <Button
                                         size="small"
                                         style={{
@@ -368,10 +405,10 @@ export default function Design() {
                                     >
                                         Rejected
                                     </Button>
-                                :
-                             <Button
+                                    :
+                                    <Button
                                         size="small"
-                                        icon={ <InfoCircleOutlined style={{ fontSize: '16px', color: '#1890ff' }} />}
+                                        icon={<InfoCircleOutlined style={{ fontSize: '16px', color: '#1890ff' }} />}
                                         style={{
                                             // backgroundColor: "#52c41a", // Green
                                             // borderColor: "#52c41a",
@@ -388,12 +425,19 @@ export default function Design() {
                                     </Button>}
 
 
-                               
+
 
                             </Space>
+
                         );
+
+
+
                     }
+
                 });
+
+
                 setColumnDefs(dynamicCols);
             }
         } catch (err) {
@@ -421,7 +465,7 @@ export default function Design() {
 
     const handleAssign = async (record, value, setupId) => {
         try {
-            if (selectedRow.NewFixture != "Accepted") {
+            if (selectedRow.NewFixture == "Raised") {
                 message.error("Fixture Need to Accept")
                 return
             }
@@ -492,6 +536,7 @@ export default function Design() {
             render: (_, record) => (
                 <Select
                     placeholder="Select User"
+                    getPopupContainer={(trigger) => trigger.parentElement}
                     value={selectedAssign[record.FixtureSetupId] ?? record.Assign}
                     onChange={(value) =>
                         setSelectedAssign((prev) => ({
@@ -499,7 +544,7 @@ export default function Design() {
                             [record.FixtureSetupId]: value,
                         }))
                     }
-                    disabled={selectedRow.NewFixture != "Accepted"}
+                    disabled={selectedRow?.NewFixture == "Raised" || selectedRow?.NewFixture == "Rejected" || selectedRow?.NewFixture == "Requested"}
                 >
                     <Select.Option value="John">John</Select.Option>
                     <Select.Option value="David">David</Select.Option>
@@ -599,37 +644,37 @@ export default function Design() {
 
     const updateStatus = async (id, status) => {
         try {
-            if (status == "Assign") {
-                if (selectedRow.NewFixture != "Accepted") {
-                    message.error("Not Accepted")
-                    return
-                }
-                else {
-                    const res = await updateFixId({ data: id, status: status })
-                    console.log(res?.data?.data)
-                    if (res?.data?.success) {
-                        message.success("Fixture status updated successfully");
+            // if (status == "Assign") {
+            //     if (selectedRow.NewFixture != "Accepted") {
+            //         message.error("Not Accepted")
+            //         return
+            //     }
+            //     else {
+            //         const res = await updateFixId({ data: id, status: status })
+            //         console.log(res?.data?.data)
+            //         if (res?.data?.success) {
+            //             message.success("Fixture status updated successfully");
 
-                        setSelectedRow(prev => ({
-                            ...prev,
-                            NewFixture: "Assign",
-                        }));
+            //             setSelectedRow(prev => ({
+            //                 ...prev,
+            //                 NewFixture: "Assign",
+            //             }));
 
-                        fetchFixtureData();
-                        getFixtureSetup(selectedRow.GID);
-                    }
-                }
+            //             fetchFixtureData();
+            //             getFixtureSetup(selectedRow.GID);
+            //         }
+            //     }
 
-            } else {
-                const res = await updateFixId({ data: id, status: status })
-                console.log(res?.data?.data)
-                if (res?.data?.success) {
-                    message.success("Fixture status updated successfully");
-                    setPdf(true)
-                    fetchFixtureData();
-                    setPreviewOpen(false)
-                }
+            // } else {
+            const res = await updateFix({ id: id, status: status })
+            console.log(res?.data?.data)
+            if (res?.data?.success) {
+                message.success("Fixture status updated successfully");
+                setPdf(true)
+                fetchFixtureData();
+                setPreviewOpen(false)
             }
+            // }
 
         } catch (err) {
             message.error(err?.message || "Something went wrong");
@@ -778,9 +823,50 @@ export default function Design() {
         doc.save(`Fixture-${selectedRow.GID}.pdf`);
     };
 
+    const gold = "linear-gradient(135deg, #E9C687 0%, #C9A05C 45%, #9C7A3C 100%)";
+    const inkGrad = "linear-gradient(135deg, #26272E 0%, #17181C 100%)";
+    const ink = "#17181C";
+    const slate = "#6B7280";
+    const border = "#EAE7DF";
+    const goldTint = "#FBF3E2";
+    const goldText = "#9C7A3C";
+
+    const STATUS_STYLE = {
+        raised: { bg: "#FBF3E2", fg: "#9C6B1A", border: "#EBCE93" },
+        rejected: { bg: "#FCEAEA", fg: "#B91C1C", border: "#F3BCBC" },
+        default: { bg: "#EAF7EE", fg: "#178A3E", border: "#B7E4C4" },
+    };
+
+    // muted, brand-consistent palette for department / location pills
+    const DEPT_STYLE = {
+        Production: { bg: "#EAF1FD", fg: "#1D4ED8", border: "#BFD3F7" },
+        Quality: { bg: "#EAF7EE", fg: "#178A3E", border: "#B7E4C4" },
+        Foundry: { bg: "#F3ECFB", fg: "#7C3AED", border: "#DCC7F5" },
+        Tooling: { bg: goldTint, fg: goldText, border: "#EBCE93" },
+    };
+
+    const DeptPill = ({ label }) => {
+        const s = DEPT_STYLE[label] || DEPT_STYLE.Tooling;
+        return (
+            <span style={{
+                display: "inline-block", fontSize: 11.5, fontWeight: 700, padding: "3px 11px",
+                borderRadius: 20, background: s.bg, color: s.fg, border: `1px solid ${s.border}`,
+            }}>
+                {label}
+            </span>
+        );
+    };
+
+    const cardHeadStyle = { background: goldTint, borderBottom: `1px solid ${border}` };
+    const cardTitle = (Icon, label) => (
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <Icon style={{ color: goldText, fontSize: 20 }} />
+            <span style={{ fontSize: 15.5, fontWeight: 700, color: ink, fontFamily: "'Sora', sans-serif" }}>{label}</span>
+        </div>
+    );
 
     return (
-        <div style={{ padding: 10 }}>
+        <div style={{ padding: 10, marginTop: 64 }}>
             <div style={{ display: 'flex', gap: 15 }}>
                 <div>
                     <h2>Enquiry</h2>
@@ -799,7 +885,7 @@ export default function Design() {
                             style={{
                                 border: "none",
                                 cursor: "pointer",
-                                padding: "5px 20px",
+                                padding: "20px",
                                 borderRadius: 12,
                                 fontSize: 16,
                                 fontWeight:
@@ -887,91 +973,83 @@ export default function Design() {
                 {/* Sliding Form */}
 
                 {previewOpen && selectedRow && (
-                    <div className="review-overlay" ref={pdfRef}>
+                    <div className="review-overlay" ref={pdfRef} style={{ position: "fixed", background: "rgba(23,24,28,0.45)", backdropFilter: "blur(2px)", overflowY: "auto" }}>
+
+                        <style>{`
+            @import url('https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+            .cs-fixture-table td { padding: 11px 16px; font-size: 13.5px; border-bottom: 1px solid #F3F1EA; font-family:'Inter',sans-serif; color:${ink}; }
+            .cs-fixture-table tr td:nth-child(1), .cs-fixture-table tr td:nth-child(3) { color:${goldText}; font-weight:600; background:#FAF8F3; width: 22%; }
+            .cs-fixture-table tr:last-child td { border-bottom:none; }
+            .cs-setup-table .ant-table-thead > tr > th { background:#FAF8F3 !important; color:${ink}; font-weight:700; font-size:12px; border-bottom:1px solid ${border} !important; }
+            .cs-setup-table .ant-table-tbody > tr:hover > td { background:#FBF9F4 !important; }
+            .cs-info-alert .ant-alert-message { color:${ink}; font-size:13.5px; }
+        `}</style>
 
                         <Button
                             type="text"
                             icon={<CloseOutlined />}
                             onClick={() => setPreviewOpen(false)}
                             style={{
-                                position: "absolute",
-                                top: 20,
-                                right: 20,
-                                zIndex: 1000,
-                                fontSize: "20px",
-                                width: 40,
-                                height: 40,
-                                borderRadius: "50%",
-                                background: "#fff",
-                                boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+                                position: "absolute", top: 20, right: 20, zIndex: 1000, fontSize: "20px",
+                                width: 40, height: 40, borderRadius: "50%", background: "#fff",
+                                boxShadow: "0 6px 18px rgba(0,0,0,0.18)",
                             }}
                         />
 
-                        <div className="review-header-card">
-
+                        <div
+                            className="review-header-card"
+                            style={{
+                                backgroundImage: inkGrad, borderRadius: 18, margin: "24px auto 0",
+                                maxWidth: 1200, boxShadow: "0 12px 32px rgba(0,0,0,0.22)", overflow: "hidden",
+                            }}
+                        >
                             {/* TOP SECTION */}
-                            <div className="review-header-top">
+                            <div className="review-header-top" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 20, padding: "18px 28px" }}>
 
-                                <div className="review-header-left">
-                                    <div className="review-icon-circle">
-                                        <ToolOutlined />
+                                <div className="review-header-left" style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                                    <div className="review-icon-circle" style={{ width: 38, height: 38, borderRadius: "50%", background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                        <ToolOutlined style={{ color: goldText, fontSize: 16 }} />
                                     </div>
-
                                     <div>
-                                        <div className="review-title">
+                                        <div className="review-title" style={{ color: "#fff", fontWeight: 800, fontSize: 18, fontFamily: "'Sora', sans-serif" }}>
                                             {selectedRow.GID}
                                         </div>
-
-                                        <div className="review-subtitle">
+                                        <div className="review-subtitle" style={{ color: "#B9BBC2", fontSize: 12.5, marginTop: 2 }}>
                                             {selectedRow.Customer}
                                         </div>
                                     </div>
                                 </div>
-                                <div className="summary-item">
-                                    <div className="icon-box green">
-                                        <UserOutlined />
+
+                                <div className="summary-item" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                                    <div className="icon-box green" style={{ width: 32, height: 32, borderRadius: "50%", background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                        <UserOutlined style={{ color: goldText, fontSize: 14 }} />
                                     </div>
-
                                     <div>
-                                        <div className="label" style={{ color: 'white', fontWeight: 'bold', fontSize: 20 }}>
-                                            Requested By
-                                        </div>
-
-                                        <div className="" style={{ color: 'white', fontWeight: 'bold', fontSize: 15 }}>
-                                            {selectedRow.RequestedBy}
-                                        </div>
+                                        <div className="label" style={{ color: "#D9DADD", fontWeight: 700, fontSize: 11.5 }}>Requested By</div>
+                                        <div style={{ color: "#fff", fontWeight: 700, fontSize: 13.5 }}>{selectedRow.RequestedBy}</div>
                                     </div>
                                 </div>
 
-                                <div className="summary-item" >
-                                    <div className="icon-box blue">
-                                        <FileTextOutlined />
+                                <div className="summary-item" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                                    <div className="icon-box blue" style={{ width: 32, height: 32, borderRadius: "50%", background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                        <FileTextOutlined style={{ color: goldText, fontSize: 14 }} />
                                     </div>
-
                                     <div>
-                                        <div className="label" style={{ color: 'white', fontWeight: 'bold', fontSize: 20 }}>
-                                            Status
-                                        </div>
+                                        <div className="label" style={{ color: "#D9DADD", fontWeight: 700, fontSize: 11.5 }}>Status</div>
                                         <div
                                             className="status-pill"
                                             style={{
-                                                backgroundColor:
-                                                    selectedRow?.NewFixture?.toLowerCase() === "raised"
-                                                        ? "#fff7e6"
-                                                        : selectedRow?.NewFixture?.toLowerCase() === "rejected"
-                                                            ? "#fff1f0"
-                                                            : "#f6ffed",
-                                                color:
-                                                    selectedRow?.NewFixture?.toLowerCase() === "raised"
-                                                        ? "#fa8c16"
-                                                        : selectedRow?.NewFixture?.toLowerCase() === "rejected"
-                                                            ? "#ff4d4f"
-                                                            : "#52c41a",
-                                                border: `1px solid ${selectedRow?.NewFixture?.toLowerCase() === "raised"
-                                                    ? "#fa8c16"
-                                                    : selectedRow?.NewFixture?.toLowerCase() === "rejected"
-                                                        ? "#ff4d4f"
-                                                        : "#52c41a"
+                                                marginTop: 2, display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11.5, fontWeight: 700,
+                                                padding: "2px 11px", borderRadius: 20,
+                                                backgroundColor: selectedRow?.NewFixture?.toLowerCase() === "raised" ? STATUS_STYLE.raised.bg
+                                                    : selectedRow?.NewFixture?.toLowerCase() === "rejected" ? STATUS_STYLE.rejected.bg
+                                                        : STATUS_STYLE.default.bg,
+                                                color: selectedRow?.NewFixture?.toLowerCase() === "raised" ? STATUS_STYLE.raised.fg
+                                                    : selectedRow?.NewFixture?.toLowerCase() === "rejected" ? STATUS_STYLE.rejected.fg
+                                                        : STATUS_STYLE.default.fg,
+                                                border: `1px solid ${selectedRow?.NewFixture?.toLowerCase() === "raised" ? STATUS_STYLE.raised.border
+                                                    : selectedRow?.NewFixture?.toLowerCase() === "rejected" ? STATUS_STYLE.rejected.border
+                                                        : STATUS_STYLE.default.border
                                                     }`,
                                             }}
                                         >
@@ -981,452 +1059,229 @@ export default function Design() {
                                 </div>
                             </div>
 
-                            {/* BOTTOM SECTION */}
-                            <div className="review-stats">
-
-                                <div className="stat-item">
-                                    <div className="stat-icon orange">
-                                        <AppstoreOutlined />
+                            {/* BOTTOM STAT STRIP */}
+                            <div className="review-stats" style={{ display: "flex", background: "rgba(255,255,255,0.04)", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+                                <div className="stat-item" style={{ flex: 1, display: "flex", alignItems: "center", gap: 12, padding: "14px 28px" }}>
+                                    <div className="stat-icon orange" style={{ width: 34, height: 34, borderRadius: 10, backgroundImage: gold, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                        <AppstoreOutlined style={{ color: "#fff", fontSize: 15 }} />
                                     </div>
-
                                     <div>
-                                        <div className="stat-value orange-text">
-                                            {selectedRow.TotalNewFixtures}
-                                        </div>
-
-                                        <div className="stat-label">
-                                            NEW FIXTURES
-                                        </div>
+                                        <div className="stat-value" style={{ color: "#fff", fontWeight: 800, fontSize: 20, fontFamily: "'IBM Plex Mono', monospace" }}>{selectedRow.TotalNewFixtures}</div>
+                                        <div className="stat-label" style={{ color: "#B9BBC2", fontSize: 11, letterSpacing: 0.4 }}>NEW FIXTURES</div>
                                     </div>
                                 </div>
-
-                                <div className="stat-divider" />
-
-                                <div className="stat-item">
-                                    <div className="stat-icon blue">
-                                        <ToolOutlined />
+                                <div className="stat-divider" style={{ width: 1, background: "rgba(255,255,255,0.12)" }} />
+                                <div className="stat-item" style={{ flex: 1, display: "flex", alignItems: "center", gap: 12, padding: "14px 28px" }}>
+                                    <div className="stat-icon blue" style={{ width: 34, height: 34, borderRadius: 10, backgroundImage: gold, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                        <ToolOutlined style={{ color: "#fff", fontSize: 15 }} />
                                     </div>
-
                                     <div>
-                                        <div className="stat-value blue-text">
-                                            {selectedRow.NetFixtures}
-                                        </div>
-
-                                        <div className="stat-label">
-                                            NET FIXTURES
-                                        </div>
+                                        <div className="stat-value" style={{ color: "#fff", fontWeight: 800, fontSize: 20, fontFamily: "'IBM Plex Mono', monospace" }}>{selectedRow.NetFixtures}</div>
+                                        <div className="stat-label" style={{ color: "#B9BBC2", fontSize: 11, letterSpacing: 0.4 }}>NET FIXTURES</div>
                                     </div>
                                 </div>
-
                             </div>
-
                         </div>
 
                         {/* Main Container */}
-                        <div className="review-body">
+                        <div className="review-body" style={{ maxWidth: 1200, margin: "20px auto 40px" }}>
 
-                            <Row gutter={24} style={{ marginTop: 16 }}>
+                            <Row gutter={[20, 20]}>
 
                                 {/* LEFT SECTION */}
                                 <Col span={12}>
                                     <Card
-                                        title={
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                <ToolOutlined
-                                                    style={{
-                                                        color: "#003b82",
-                                                        fontSize: 30,
-                                                        marginRight: 12,
-                                                    }}
-                                                />
-                                                <span
-                                                    style={{
-                                                        fontSize: 18,
-                                                        fontWeight: 600,
-                                                        color: "#003b82",
-                                                    }}
-                                                >
-                                                    Fixture Summary
-                                                </span>
-                                            </div>
-                                        }
-                                        headStyle={{
-                                            backgroundColor: "#c0d4ec",
-                                            color: "#fff",
-                                        }}
+                                        title={cardTitle(ToolOutlined, "Fixture Summary")}
+                                        headStyle={cardHeadStyle}
+                                        bodyStyle={{ padding: 0 }}
                                         className="section-card"
+                                        style={{ borderRadius: 14, border: `1px solid ${border}`, overflow: "hidden" }}
                                     >
-                                        <table className="fixture-table"> <tbody> <tr> <td>Customer</td> <td>{selectedRow.Customer}</td> <td>Part Name</td> <td>{selectedRow.PartName}</td> </tr> <tr> <td>Fixture Owner</td> <td>{selectedRow.FixtureOwner}</td> <td>PO Number</td> <td>{selectedRow.CustomerPONumber}</td> </tr> <tr> <td>Primary Machine</td> <td>{selectedRow.PrimaryMachine}</td> <td>Project Owner</td> <td>{selectedRow.ProjectOwner}</td> </tr> <tr> <td>Volume Per Day</td> <td>{selectedRow.VolumePerDay}</td> <td>Cycle Time</td> <td>{selectedRow.CycleTimePerPart}</td> </tr> <tr> <td>Sample Location</td> <td>{selectedRow.SampleLocation}</td> <td>Production Location</td> <td>{selectedRow.ProductionLocation}</td> </tr> <tr> <td>Approved By</td> <td>{selectedRow.ApprovedBy}</td> <td>Status</td> <td> <Tag color="orange"> {selectedRow.NewFixture} </Tag> </td> </tr> <tr> <td>Total New Fixtures</td> <td style={{ color: "#fa8c16", fontWeight: 600 }}> {selectedRow.TotalNewFixtures} </td> <td>Total Duplication</td> <td style={{ color: "#722ed1", fontWeight: 600 }}> {selectedRow.TotalDuplication} </td> </tr> <tr> <td>Net Fixtures</td> <td style={{ color: "#1677ff", fontWeight: 600 }}> {selectedRow.NetFixtures} </td> <td>Created</td> <td> {new Date(selectedRow.CreatedDate).toLocaleString()} </td> </tr> </tbody> </table>
+                                        <table className="fixture-table cs-fixture-table" style={{ width: "100%", borderCollapse: "collapse" }}>
+                                            <tbody>
+                                                <tr><td>Customer</td><td>{selectedRow.Customer}</td><td>Part Name</td><td>{selectedRow.PartName}</td></tr>
+                                                <tr><td>Fixture Owner</td><td>{selectedRow.FixtureOwner}</td><td>PO Number</td><td>{selectedRow.CustomerPONumber}</td></tr>
+                                                <tr><td>Primary Machine</td><td>{selectedRow.PrimaryMachine}</td><td>Project Owner</td><td>{selectedRow.ProjectOwner}</td></tr>
+                                                <tr><td>Volume Per Day</td><td>{selectedRow.VolumePerDay}</td><td>Cycle Time</td><td>{selectedRow.CycleTimePerPart}</td></tr>
+                                                <tr><td>Sample Location</td><td>{selectedRow.SampleLocation}</td><td>Production Location</td><td>{selectedRow.ProductionLocation}</td></tr>
+                                                <tr>
+                                                    <td>Approved By</td><td>{selectedRow.ApprovedBy}</td><td>Status</td>
+                                                    <td>
+                                                        <span style={{
+                                                            display: "inline-block", fontSize: 11.5, fontWeight: 700, padding: "2px 11px",
+                                                            borderRadius: 20, background: STATUS_STYLE.raised.bg, color: STATUS_STYLE.raised.fg,
+                                                            border: `1px solid ${STATUS_STYLE.raised.border}`,
+                                                        }}>
+                                                            {selectedRow.NewFixture}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Total New Fixtures</td>
+                                                    <td style={{ color: goldText, fontWeight: 700, fontFamily: "'IBM Plex Mono', monospace" }}>{selectedRow.TotalNewFixtures}</td>
+                                                    <td>Total Duplication</td>
+                                                    <td style={{ color: "#7C3AED", fontWeight: 700, fontFamily: "'IBM Plex Mono', monospace" }}>{selectedRow.TotalDuplication}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Net Fixtures</td>
+                                                    <td style={{ color: "#178A3E", fontWeight: 700, fontFamily: "'IBM Plex Mono', monospace" }}>{selectedRow.NetFixtures}</td>
+                                                    <td>Created</td>
+                                                    <td style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12.5, color: slate }}>{new Date(selectedRow.CreatedDate).toLocaleString()}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
                                     </Card>
                                 </Col>
+
                                 <Col span={12}>
-
                                     <Row gutter={[16, 16]}>
+
                                         <Col span={12} style={{ display: "flex" }}>
                                             <Card
-                                                style={{
-                                                    width: "100%",
-                                                    height: "100%",
-                                                }}
-                                                bodyStyle={{
-                                                    height: "calc(100% - 57px)",
-                                                    display: "flex",
-                                                    flexDirection: "column",
-                                                    justifyContent: "space-around",
-                                                }}
-                                                title={
-                                                    <div
-                                                        style={{
-                                                            display: "flex",
-                                                            alignItems: "center",
-                                                        }}
-                                                    >
-                                                        <CalendarOutlined
-                                                            style={{
-                                                                color: "#003b82",
-                                                                fontSize: 30,
-                                                                marginRight: 12,
-                                                            }}
-                                                        />
-                                                        <span
-                                                            style={{
-                                                                fontSize: 18,
-                                                                fontWeight: 600,
-                                                                color: "#003b82",
-                                                            }}
-                                                        >
-                                                            Important Dates
-                                                        </span>
-                                                    </div>
-                                                }
-                                                headStyle={{
-                                                    backgroundColor: "#c0d4ec",
-                                                }}
+                                                style={{ width: "100%", borderRadius: 14, border: `1px solid ${border}` }}
+                                                bodyStyle={{ height: "calc(100% - 57px)", display: "flex", flexDirection: "column", justifyContent: "space-around", gap: 10 }}
+                                                title={cardTitle(CalendarOutlined, "Important Dates")}
+                                                headStyle={cardHeadStyle}
                                                 className="section-card"
                                             >
-                                                <div className="date-item" style={{ gap: 5, display: 'flex' }}>
-                                                    <div>
-                                                        <Badge color="#1677ff" />
-                                                    </div>
-                                                    <div>
-                                                        Design Required Date -
-                                                        {new Date(
-                                                            selectedRow.DesignRequiredDate
-                                                        ).toLocaleDateString()}
-                                                    </div>
+                                                <div className="date-item" style={{ gap: 8, display: "flex", alignItems: "center", fontSize: 13, color: ink }}>
+                                                    <Badge color="#C9A05C" />
+                                                    <span>Design Required Date - {new Date(selectedRow.DesignRequiredDate).toLocaleDateString()}</span>
                                                 </div>
-
-                                                <div className="date-item" style={{ gap: 5, display: 'flex' }}>
-                                                    <div>
-                                                        <Badge color="orange" />
-                                                    </div>
-                                                    <div>
-                                                        Fixture Required Date -
-
-                                                        {new Date(
-                                                            selectedRow.FixtureRequiredDate
-                                                        ).toLocaleDateString()}
-
-                                                    </div>
+                                                <div className="date-item" style={{ gap: 8, display: "flex", alignItems: "center", fontSize: 13, color: ink }}>
+                                                    <Badge color="#9C6B1A" />
+                                                    <span>Fixture Required Date - {new Date(selectedRow.FixtureRequiredDate).toLocaleDateString()}</span>
                                                 </div>
-
-                                                <div className="date-item" style={{ gap: 5, display: 'flex' }}>
-                                                    <div>
-                                                        <Badge color="green" />
-                                                    </div>
-                                                    <div>
-                                                        Sample Submission Date -
-
-                                                        {new Date(
-                                                            selectedRow.SampleSubmissionDate
-                                                        ).toLocaleDateString()}
-
-                                                    </div>
+                                                <div className="date-item" style={{ gap: 8, display: "flex", alignItems: "center", fontSize: 13, color: ink }}>
+                                                    <Badge color="#178A3E" />
+                                                    <span>Sample Submission Date - {new Date(selectedRow.SampleSubmissionDate).toLocaleDateString()}</span>
                                                 </div>
                                             </Card>
                                         </Col>
-                                        <Col span={12} style={{ width: '100%' }}>
+
+                                        <Col span={12} style={{ width: "100%" }}>
                                             <Card
-                                                title={
-                                                    <div
-                                                        style={{
-                                                            display: "flex",
-                                                            alignItems: "center",
-                                                        }}
-                                                    >
-                                                        <UsergroupDeleteOutlined
-                                                            style={{
-                                                                color: "#003b82",
-                                                                fontSize: 30,
-                                                                marginRight: 12,
-                                                            }}
-                                                        />
-                                                        <span
-                                                            style={{
-                                                                fontSize: 18,
-                                                                fontWeight: 600,
-                                                                color: "#003b82",
-                                                            }}
-                                                        >
-                                                            Departments
-                                                        </span>
-                                                    </div>
-                                                }
-                                                headStyle={{
-                                                    backgroundColor: "#c0d4ec",
-                                                    color: "#fff",
-                                                }}
+                                                title={cardTitle(UsergroupDeleteOutlined, "Departments")}
+                                                headStyle={cardHeadStyle}
                                                 className="section-card"
+                                                style={{ borderRadius: 14, border: `1px solid ${border}`, height: "100%" }}
                                             >
-                                                <div className="dept-row">
-                                                    <Tag color="blue" style={{ fontWeight: 'bold' }}>Production</Tag>
-                                                    <span>{selectedRow.ProductionTeam}</span>
+                                                <div className="dept-row" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                                                    <DeptPill label="Production" /><span style={{ fontSize: 13, color: ink }}>{selectedRow.ProductionTeam}</span>
                                                 </div>
-
-                                                <div className="dept-row">
-                                                    <Tag color="green" style={{ fontWeight: 'bold' }}>Quality</Tag>
-                                                    <span>{selectedRow.QualityTeam}</span>
+                                                <div className="dept-row" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                                                    <DeptPill label="Quality" /><span style={{ fontSize: 13, color: ink }}>{selectedRow.QualityTeam}</span>
                                                 </div>
-
-                                                <div className="dept-row">
-                                                    <Tag color="purple" style={{ fontWeight: 'bold' }}>Foundry</Tag>
-                                                    <span>{selectedRow.FoundryTeam}</span>
+                                                <div className="dept-row" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                                                    <DeptPill label="Foundry" /><span style={{ fontSize: 13, color: ink }}>{selectedRow.FoundryTeam}</span>
                                                 </div>
-
-                                                <div className="dept-row">
-                                                    <Tag color="orange" style={{ fontWeight: 'bold' }}>Tooling</Tag>
-                                                    <span>{selectedRow.ToolingTeam}</span>
+                                                <div className="dept-row" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                                                    <DeptPill label="Tooling" /><span style={{ fontSize: 13, color: ink }}>{selectedRow.ToolingTeam}</span>
                                                 </div>
                                             </Card>
                                         </Col>
+
                                         <Col span={12} style={{ display: "flex" }}>
                                             <Card
-                                                title={
-                                                    <div
-                                                        style={{
-                                                            display: "flex",
-                                                            alignItems: "center",
-                                                        }}
-                                                    >
-                                                        <CommentOutlined
-                                                            style={{
-                                                                color: "#003b82",
-                                                                fontSize: 30,
-                                                                marginRight: 12,
-                                                            }}
-                                                        />
-                                                        <span
-                                                            style={{
-                                                                fontSize: 18,
-                                                                fontWeight: 600,
-                                                                color: "#003b82",
-                                                            }}
-                                                        >
-                                                            Notes
-                                                        </span>
-                                                    </div>
-                                                }
-                                                headStyle={{
-                                                    backgroundColor: "#c0d4ec",
-                                                    color: "#fff",
-                                                }}
+                                                title={cardTitle(CommentOutlined, "Notes")}
+                                                headStyle={cardHeadStyle}
                                                 className="section-card"
+                                                style={{ borderRadius: 14, border: `1px solid ${border}`, width: "100%" }}
                                             >
-                                                <div
-                                                    style={{
-                                                        display: "flex",
-                                                        gap: "16px",
-                                                    }}
-                                                >
-                                                    <Card
-                                                        className="summary-card new-fixture-card"
-                                                        style={{ flex: 1 }}
-                                                    >
-                                                        <div className="stat-value orange-text" style={{ color: 'white' }}>
-                                                            {selectedRow.TotalNewFixtures}
+                                                <div style={{ display: "flex", gap: 12 }}>
+                                                    {[
+                                                        { label: "NEW FIXTURES", value: selectedRow.TotalNewFixtures, color: goldText },
+                                                        { label: "DUPLICATION", value: selectedRow.TotalDuplication, color: "#7C3AED" },
+                                                        { label: "NET FIXTURES", value: selectedRow.NetFixtures, color: "#178A3E" },
+                                                    ].map((n) => (
+                                                        <div key={n.label} style={{ flex: 1, border: `1px solid ${border}`, borderRadius: 12, padding: "14px 10px", textAlign: "center", background: "#FAF8F3" }}>
+                                                            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontWeight: 800, fontSize: 22, color: n.color }}>{n.value}</div>
+                                                            <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: 0.4, color: slate, marginTop: 4 }}>{n.label}</div>
                                                         </div>
-
-                                                        <div className="stat-label" style={{ color: 'white' }}>
-                                                            NEW FIXTURES
-                                                        </div>
-                                                    </Card>
-                                                    <Card
-                                                        className="summary-card duplication-card"
-                                                        style={{ flex: 1 }}
-                                                    >
-                                                        <div className="stat-value orange-text" style={{ color: 'white' }}>
-                                                            {selectedRow.TotalDuplication}
-                                                        </div>
-
-                                                        <div className="stat-label" style={{ color: 'white' }}>
-                                                            Duplication
-                                                        </div>
-                                                    </Card>
-
-
-
-                                                    <Card
-                                                        className="summary-card net-card"
-                                                        style={{ flex: 1 }}
-                                                    >
-                                                        <div className="stat-value orange-text" style={{ color: 'white' }}>
-                                                            {selectedRow.NetFixtures}
-                                                        </div>
-
-                                                        <div className="stat-label" style={{ color: 'white' }}>
-                                                            NET FIXTURES
-                                                        </div>
-                                                    </Card>
+                                                    ))}
                                                 </div>
                                             </Card>
-                                            
                                         </Col>
+
                                         <Col span={12} style={{ display: "flex" }}>
                                             <Card
-                                                style={{
-                                                    width: "100%",
-                                                    height: "100%",
-                                                }}
-                                                bodyStyle={{
-                                                    height: "calc(100% - 57px)",
-                                                    display: "flex",
-                                                    flexDirection: "column",
-                                                    justifyContent: "space-around",
-                                                }}
-                                                title={
-                                                    <div
-                                                        style={{
-                                                            display: "flex",
-                                                            alignItems: "center",
-                                                        }}
-                                                    >
-                                                        <EnvironmentOutlined
-                                                            style={{
-                                                                color: "#003b82",
-                                                                fontSize: 30,
-                                                                marginRight: 12,
-                                                            }}
-                                                        />
-                                                        <span
-                                                            style={{
-                                                                fontSize: 18,
-                                                                fontWeight: 600,
-                                                                color: "#003b82",
-                                                            }}
-                                                        >
-                                                            Location
-                                                        </span>
-                                                    </div>
-                                                }
-                                                headStyle={{
-                                                    backgroundColor: "#c0d4ec",
-                                                }}
+                                                style={{ width: "100%", borderRadius: 14, border: `1px solid ${border}` }}
+                                                bodyStyle={{ height: "calc(100% - 57px)", display: "flex", flexDirection: "column", justifyContent: "space-around" }}
+                                                title={cardTitle(EnvironmentOutlined, "Location")}
+                                                headStyle={cardHeadStyle}
                                                 className="section-card"
                                             >
-                                                <div className="date-item" style={{ gap: 5, display: 'flex' }}>
-
+                                                <div className="date-item" style={{ gap: 5, display: "flex" }}>
                                                     <div>
-                                                        {/* Prouction Location - {selectedRow.ProductionLocation} */}
-                                                        <div className="dept-row">
-                                                            <Tag color="blue" style={{ fontWeight: 'bold' }}>Production Location</Tag>
-                                                            <span>
-                                                                - {selectedRow?.ProductionLocation?.charAt(0)?.toUpperCase()}
-                                                                {selectedRow?.ProductionLocation?.slice(1)?.toLowerCase()}
+                                                        <div className="dept-row" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                                                            <DeptPill label="Production" />
+                                                            <span style={{ fontSize: 13, color: ink }}>
+                                                                - {selectedRow?.ProductionLocation?.charAt(0)?.toUpperCase()}{selectedRow?.ProductionLocation?.slice(1)?.toLowerCase()}
                                                             </span>
                                                         </div>
-
-                                                        <div className="dept-row">
-                                                            <Tag color="purple" style={{ fontWeight: 'bold' }}>Sample Location</Tag>
-                                                            <span>- {selectedRow?.SampleLocation?.charAt(0)?.toUpperCase()}
-                                                                {selectedRow?.ProductionLocation?.slice(1)?.toLowerCase()}
+                                                        <div className="dept-row" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                                                            <DeptPill label="Foundry" />
+                                                            <span style={{ fontSize: 13, color: ink }}>
+                                                                - {selectedRow?.SampleLocation?.charAt(0)?.toUpperCase()}{selectedRow?.ProductionLocation?.slice(1)?.toLowerCase()}
                                                             </span>
                                                         </div>
                                                     </div>
-
                                                 </div>
-
                                             </Card>
                                         </Col>
                                     </Row>
                                 </Col>
                             </Row>
-                            <Row gutter={24}>
+
+                            <Row gutter={24} style={{ marginTop: 20 }}>
                                 <Col span={24}>
                                     <Card
-                                        style={{
-                                            width: "100%",
-                                            height: "100%",
-                                        }}
-                                        title={
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                <CalendarOutlined
-                                                    style={{
-                                                        color: "#003b82",
-                                                        fontSize: 30,
-                                                        marginRight: 12,
-                                                    }}
-                                                />
-                                                <span
-                                                    style={{
-                                                        fontSize: 18,
-                                                        fontWeight: 600,
-                                                        color: "#003b82",
-                                                    }}
-                                                >
-                                                    Fixture Setup
-                                                </span>
-                                            </div>
-                                        }
-                                        headStyle={{
-                                            backgroundColor: "#c0d4ec",
-                                        }}
+                                        style={{ width: "100%", borderRadius: 14, border: `1px solid ${border}` }}
+                                        title={cardTitle(CalendarOutlined, "Fixture Setup")}
+                                        headStyle={cardHeadStyle}
                                         className="section-card"
+                                        bodyStyle={{ padding: 0 }}
                                     >
                                         <Table
                                             columns={columns}
                                             dataSource={setupData}
                                             rowKey="FixtureSetupId"
                                             pagination={false}
-                                            scroll={{ y: 300 }}   // Adjust height as needed
+                                            scroll={{ y: 300 }}
+                                            className="cs-setup-table"
                                         />
                                     </Card>
                                 </Col>
                             </Row>
-                            {/* Notice */}
-                            <div className="approval-footer">
+
+                            {/* Notice / footer */}
+                            <div className="approval-footer" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, marginTop: 20, flexWrap: "wrap" }}>
 
                                 <Alert
                                     showIcon
                                     type="info"
+                                    className="cs-info-alert"
                                     message="Accepting this record will automatically update the master vault and trigger synchronization protocols."
+                                    style={{ background: goldTint, border: `1px solid #EBCE93`, borderRadius: 10, flex: 1, minWidth: 280 }}
                                 />
 
                                 <Space>
                                     <Button
-                                        onClick={() =>
-                                            setPreviewOpen(false)
-                                        }
+                                        onClick={() => setPreviewOpen(false)}
+                                        style={{ borderRadius: 9, borderColor: border, color: slate, fontWeight: 600 }}
                                     >
                                         Cancel
                                     </Button>
+
                                     {selectedRow.NewFixture == "Raised" && role == "level1" &&
-                                        <Button danger
+                                        <Button
+                                            danger
+                                            style={{ borderRadius: 9, fontWeight: 600 }}
                                             onClick={() => {
                                                 form.setFieldsValue(selectedRow);
-                                                // setShowForm(true);
-                                                // setPreviewOpen(false);
-                                                updateStatus(selectedRow.GID, 'Rejected')
-                                            }}>
+                                                updateStatus(selectedRow.GID, "Rejected");
+                                            }}
+                                        >
                                             Reject
                                         </Button>
                                     }
@@ -1434,33 +1289,28 @@ export default function Design() {
                                     {role == "level1" && selectedRow.NewFixture == "Raised" &&
                                         <Button
                                             type="primary"
+                                            style={{ backgroundImage: gold, border: "none", borderRadius: 9, fontWeight: 700 }}
                                             onClick={() => {
                                                 form.setFieldsValue(selectedRow);
-                                                // setShowForm(true);
-                                                // setPreviewOpen(false);
-                                                updateStatus(selectedRow.GID, 'Accepted')
+                                                updateStatus(selectedRow.GID, "Accepted");
                                             }}
                                         >
                                             Accept & Process
                                         </Button>
                                     }
 
-                                    {/* {(role === "level1" || role === "level2") && selectedRow.NewFixture != "Rejected" && selectedRow.NewFixture != "Assign" && (
-                                        <Button
-                                            type="primary"
-                                            onClick={() => {
-                                                form.setFieldsValue(selectedRow);
-                                                updateStatus(selectedRow.GID, "Assign");
-                                            }}
-
-                                        >
-                                            Assign
-                                        </Button>
-                                    )} */}
                                     <Button
                                         type="default"
                                         onClick={downloadPDF}
-                                        disabled={pdfs}
+                                        disabled={
+                                            selectedRow?.NewFixture === "Raised" ||
+                                            selectedRow?.NewFixture === "Requested"
+                                        }
+                                        style={{
+                                            borderRadius: 9,
+                                            borderColor: border,
+                                            fontWeight: 600,
+                                        }}
                                     >
                                         Download PDF
                                     </Button>

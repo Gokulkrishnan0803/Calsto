@@ -17,13 +17,12 @@ const mount = (
 
 
   root.render(
-    <>
-      <Navbar />
       <BrowserRouter>
 
-        <App onNavigate={onNavigate} />
+            <Navbar onNavigate={onNavigate}/>
+
       </BrowserRouter>
-    </>
+  
   );
 
 

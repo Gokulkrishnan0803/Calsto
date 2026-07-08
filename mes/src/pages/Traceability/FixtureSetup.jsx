@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
     Card,
     Form,
@@ -24,6 +24,7 @@ import {
     FileSearchOutlined,
     DeploymentUnitOutlined
 } from "@ant-design/icons";
+import { getMachine } from "../../services/api";
 
 const { Option } = Select;
 
@@ -33,6 +34,7 @@ export default function FixtureSetupTab({
     const [setups, setSetups] = useState([
         { id: 1 }
     ]);
+    const [machine, setMachine] = useState([])
 
     const addSetup = () => {
         setSetups([
@@ -74,6 +76,22 @@ export default function FixtureSetupTab({
         return e?.fileList;
     };
 
+    const machineRes = async () => {
+        try {
+            const res = await getMachine();
+            console.log(res.data)
+            setMachine(res.data.message)
+        } catch (err) {
+
+        }
+    }
+
+    useEffect(() => {
+       
+            machineRes();
+        
+    }, [])
+
     return (
         <div style={{
             marginTop: 10, maxHeight: "700px",
@@ -104,6 +122,7 @@ export default function FixtureSetupTab({
                                         <div style={{ display: "flex", gap: 8 }}>
                                             <Button
                                                 type="primary"
+                                                style={{ backgroundColor: "#997c15" }}
                                                 onClick={() => add({})}
                                             >
                                                 Add Setup
@@ -166,15 +185,28 @@ export default function FixtureSetupTab({
                                         >
                                             <Row gutter={[12, 12]}>
 
-                                                <Col span={12}>
+                                                {/* <Col span={12}>
                                                     <Form.Item label="Fixture ID" name={[field.name, "fixtureID"]} rules={[requiredRule("Fixture Id")]}>
                                                         <Input />
 
                                                     </Form.Item>
-                                                </Col>
+                                                </Col> */}
 
                                                 <Col span={12}>
-                                                    <Form.Item label="Primary OP" name={[field.name, "primaryOP"]} rules={[requiredRule("Primary operation")]}>
+                                                    <Form.Item
+                                                        label="Primary OP"
+                                                        name={[field.name, "primaryOP"]}
+                                                        rules={[
+                                                            {
+                                                                required: true,
+                                                                message: "Please enter Primary OP",
+                                                            },
+                                                            {
+                                                                pattern: /^\d+$/,
+                                                                message: "Only numbers are allowed",
+                                                            },
+                                                        ]}
+                                                    >
                                                         <Input />
                                                     </Form.Item>
                                                 </Col>
@@ -336,15 +368,11 @@ export default function FixtureSetupTab({
                                                         name={[field.name, "machineType"]}
                                                     >
                                                         <Select>
-                                                            <Option value="HMC">
-                                                                HMC
-                                                            </Option>
-                                                            <Option value="VMC">
-                                                                VMC
-                                                            </Option>
-                                                            <Option value="INDEX">
-                                                                Index
-                                                            </Option>
+                                                            {machine?.map((item) => (
+                                                                <Option key={item.MachineId} value={item.Name}>
+                                                                    {item.Name}
+                                                                </Option>
+                                                            ))}
                                                         </Select>
                                                     </Form.Item>
                                                 </Col>
@@ -361,7 +389,16 @@ export default function FixtureSetupTab({
                                                 <Col span={6}>
                                                     <Form.Item
                                                         label="Length"
-                                                        rules={[requiredRule("Length")]}
+                                                        rules={[
+                                                            {
+                                                                required: true,
+                                                                message: "Please enter length",
+                                                            },
+                                                            {
+                                                                pattern: /^\d+$/,
+                                                                message: "Only numbers are allowed",
+                                                            },
+                                                        ]}
                                                         name={[field.name, "length"]}
                                                     >
                                                         <Input />
@@ -371,7 +408,16 @@ export default function FixtureSetupTab({
                                                 <Col span={6}>
                                                     <Form.Item
                                                         label="Width"
-                                                        rules={[requiredRule("Width")]}
+                                                        rules={[
+                                                            {
+                                                                required: true,
+                                                                message: "Please enter width",
+                                                            },
+                                                            {
+                                                                pattern: /^\d+$/,
+                                                                message: "Only numbers are allowed",
+                                                            },
+                                                        ]}
                                                         name={[field.name, "width"]}
                                                     >
                                                         <Input />
@@ -455,27 +501,14 @@ export default function FixtureSetupTab({
                                                 </Col>
 
                                                 <Col span={12}>
-                                                    <Form.Item shouldUpdate={(prev, curr) =>
-                                                        prev.fixtureSetups?.[field.name]?.machineType !==
-                                                        curr.fixtureSetups?.[field.name]?.machineType
-                                                    }>
-                                                        {({ getFieldValue }) => {
-                                                            const machineType = getFieldValue([
-                                                                "fixtureSetups",
-                                                                field.name,
-                                                                "machineType",
-                                                            ]);
 
-                                                            return (
-                                                                <Form.Item
-                                                                    label="Ref Fixture"
-                                                                    name={[field.name, "refFixtureDetails"]}
-                                                                >
-                                                                    <Input disabled={machineType !== "INDEX"} />
-                                                                </Form.Item>
-                                                            );
-                                                        }}
+                                                    <Form.Item
+                                                        label="Ref Fixture"
+                                                        name={[field.name, "refFixtureDetails"]}
+                                                    >
+                                                        <Input />
                                                     </Form.Item>
+
                                                 </Col>
 
                                                 <Col span={12}>
@@ -483,7 +516,8 @@ export default function FixtureSetupTab({
                                                         label="Optional Details"
                                                         name={[field.name, "optionalDetails"]}
                                                     >
-                                                        <Input />
+                                                        <Input.TextArea rows={1} />
+
                                                     </Form.Item>
                                                 </Col>
                                             </Row>
@@ -677,14 +711,15 @@ export default function FixtureSetupTab({
                                                 <Col span={24}>
                                                     <Form.Item
                                                         label="Cycle Time"
-                                                        name={[field.name, "cycleTime"],
-                                                        {
-                                                            pattern: /^\d+$/,
-                                                            message: "Only numbers are allowed",
-                                                        }
-                                                        }
+                                                        name={[field.name, "cycleTime"]}
+                                                        rules={[
+                                                            {
+                                                                pattern: /^\d+(\.\d{1,2})?$/,
+                                                                message: "Enter a valid number (up to 2 decimal places)",
+                                                            },
+                                                        ]}
                                                     >
-                                                        <Input />
+                                                        <Input placeholder="e.g. 10 or 10.25" />
                                                     </Form.Item>
                                                 </Col>
 
@@ -693,22 +728,21 @@ export default function FixtureSetupTab({
                                                         label="Remark"
                                                         name={[field.name, "remark"]}
                                                     >
-                                                        <Input.TextArea rows={3} />
+                                                        <Input.TextArea rows={1} />
                                                     </Form.Item>
                                                 </Col>
-
                                                 <Col span={24}>
                                                     <Form.Item
                                                         label="Process PPT"
                                                         name={[field.name, "processPPT"]}
                                                         valuePropName="fileList"
                                                         getValueFromEvent={normFile}
-                                                        rules={[
-                                                            {
-                                                                required: true,
-                                                                message: "Please attach Process PPT",
-                                                            },
-                                                        ]}
+                                                    // rules={[
+                                                    //     {
+                                                    //         required: true,
+                                                    //         message: "Please attach Process PPT",
+                                                    //     },
+                                                    // ]}
                                                     >
                                                         <Upload
                                                             beforeUpload={() => false} // prevent auto upload
@@ -722,6 +756,7 @@ export default function FixtureSetupTab({
                                                             </Button>
                                                         </Upload>
                                                     </Form.Item>
+
 
 
 

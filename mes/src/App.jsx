@@ -4,50 +4,73 @@ import BarcodeTracePage from "./pages/Traceability/BarcodeTracePage";
 import AddScreen from "./pages/Traceability/AddScreen";
 import Fixture from "./pages/Traceability/Fixture";
 import Enquiry from "./pages/Traceability/Enquiry";
+import FixtureAccept from "./pages/Traceability/FixtureAccept";
+import EditFixture from "./pages/Traceability/EditFixture";
+import ViewFixture from "./pages/Traceability/ViewFixture";
+import DesignAcceptance from "./pages/Traceability/DesignAcceptance";
+import Design from "./pages/Traceability/Design";
+import DatabaseExplorer from "./pages/Traceability/FixtureMaster";
 
-function App({ onNavigate }) {
-  const navigate = useNavigate();
+function App() {
 
- const handleNavigate = (path, options) => {
-
-  // update remote router
-  navigate(path, options);
-
-  // update host URL
-  if (onNavigate) {
-    onNavigate({
-      pathname: path
-    });
-  }
-
-};
+ 
 
   return (
     <Routes>
       {/* default route */}
-      <Route
+      {/* <Route
         path="/mes"
         element={<Navigate to="/mes/projects" replace />}
-      />
+      /> */}
 
       <Route
         path="/mes/projects"
-        element={<BarcodeTracePage navigate={handleNavigate} />}
+        element={<BarcodeTracePage/>}
       />
 
       <Route
         path="/mes/add"
-        element={<AddScreen navigate={handleNavigate} />}
+        element={<AddScreen />}
+      />
+
+      <Route
+        path="/mes/design"
+        element={<Design />}
       />
 
       <Route
         path="/mes/add1"
-        element={<Fixture />}
+        element={<Fixture/>}
       />
 
       <Route
         path="/mes/enquiry"
-        element={<Enquiry navigate={handleNavigate} />}
+        element={<Enquiry />}
+      />
+
+      <Route
+        path="/mes/accept"
+        element={<FixtureAccept />}
+      />
+
+      <Route
+        path="/mes/edit"
+        element={<EditFixture/>}
+      />
+
+       <Route
+        path="/mes/view"
+        element={<ViewFixture/>}
+      />
+
+      <Route
+        path="/mes/design-acceptance"
+        element={<DesignAcceptance/>}
+      />
+
+       <Route
+        path="/mes/master"
+        element={<DatabaseExplorer/>}
       />
     </Routes>
   );

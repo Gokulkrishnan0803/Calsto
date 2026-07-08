@@ -87,15 +87,38 @@ export const updateFixtureStatus = async (data) => {
 export const setSetup = async (data) => {
   return api.post(`/api/alarm/get/setup`, data);
 };
+export const createProposal = async (data) => {
+  return api.post(`/api/alarm/create/proposal`, data);
+};
+
+export const getCustomer = async () => {
+  return api.get(`/api/alarm/get/customer`);
+};
+
+export const getMachine = async () => {
+  return api.get(`/api/alarm/get/machine`);
+};
+
+
+export const updateFix = async (data) => {
+  return api.post(`/api/alarm/update/fixture`, data);
+};
 
 export const updateFixId = async (data) => {
-  return api.post(`/api/alarm/update/id`, data);
+  return api.post(`/api/alarm/update/fixture`, data);
+};
+
+export const getTables = async () => {
+  return api.get(`/api/alarm/get/table`);
 };
 
 export const insertFix =(data)=>{
   return api.post(`/api/alarm/insert/fixture`,data);
 }
 
+export const updateFixture =(data)=>{
+  return api.post(`/api/alarm/update/data/fixture`,data);
+}
 // cctv
 export const GetCCTVList = () => {
   return api.get("/api/mes/cctv/cameras");

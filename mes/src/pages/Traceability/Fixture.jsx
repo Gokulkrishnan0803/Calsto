@@ -33,7 +33,7 @@ import { AgGridReact } from "ag-grid-react";
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-quartz.css";
 import FixtureSetupTab from "./FixtureSetup";
-import { insertFix } from "../../services/api";
+import { getCustomer, insertFix, setSetup } from "../../services/api";
 import { useNavigate, useLocation } from "react-router-dom";
 
 const { Option } = Select;
@@ -41,7 +41,12 @@ const { Option } = Select;
 const Fixture = () => {
   const [form] = Form.useForm();
   const { Panel } = Collapse;
+  const location = useLocation();
+
+  const fixture = location.state;
+  console.log("fixture", fixture);
   const navigate = useNavigate();
+
   const [dataSource, setDataSource] = useState([
     {
       key: 1,
@@ -57,9 +62,43 @@ const Fixture = () => {
     },
   ]);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
-
   const [selectedRowData, setSelectedRowData] = useState(null);
-  console.log(selectedRowData)
+  const [customer, setCustomer] = useState(null);
+  
+  const getFixtureSetup = async (id) => {
+    try {
+      const setup = await setSetup({ id: id });
+
+      console.log(setup.data.setupData);
+      console.log(setup.data.requestDetails);
+
+      // setSetupData(setup.data.setupData);
+      // setRequestDetails(setup.data.requestDetails);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const customerRes = async () => {
+    try {
+      const res = await getCustomer();
+      console.log(res.data)
+      setCustomer(res.data.message)
+    } catch (err) {
+
+    }
+  }
+
+  useEffect(() => {
+    if (!customer){
+      customerRes();
+      }
+  }, [customer])
+
+  useEffect(() => {
+    getFixtureSetup(fixture?.GID)
+  }, [fixture]);
+
   const handleAddRow = () => {
     setDataSource((prev) => [
       ...prev,
@@ -131,7 +170,20 @@ const Fixture = () => {
           ]}
           style={{ marginBottom: 0 }}
         >
-          <Input />
+          <Input
+            onChange={(e) => {
+              const value = e.target.value;
+
+              // Auto select first available row
+              if (
+                value &&
+                selectedRowKeys.length === 0
+              ) {
+                setSelectedRowKeys([field.key]);
+                handleRowSelect(field);
+              }
+            }}
+          />
         </Form.Item>
       ),
     },
@@ -257,6 +309,7 @@ const Fixture = () => {
   const drawingDetails = Form.useWatch("partDetails", form);
 
 
+
   useEffect(() => {
     form.setFieldsValue({
       partDetails: [
@@ -274,19 +327,19 @@ const Fixture = () => {
         return;
       }
       const allValues = form.getFieldsValue(true);
-const totalNewFixtures =
-  allValues.fixtureSetups?.reduce(
-    (sum, item) => sum + Number(item.newFixtures || 0),
-    0
-  ) || 0;
+      const totalNewFixtures =
+        allValues.fixtureSetups?.reduce(
+          (sum, item) => sum + Number(item.newFixtures || 0),
+          0
+        ) || 0;
 
-const totalDuplication =
-  allValues.fixtureSetups?.reduce(
-    (sum, item) => sum + Number(item.duplication || 0),
-    0
-  ) || 0;
+      const totalDuplication =
+        allValues.fixtureSetups?.reduce(
+          (sum, item) => sum + Number(item.duplication || 0),
+          0
+        ) || 0;
 
-const netFixtures = totalNewFixtures + totalDuplication;
+      const netFixtures = totalNewFixtures + totalDuplication;
       console.log(allValues);
       const payload = {
         customer: allValues.customer,
@@ -300,12 +353,10 @@ const netFixtures = totalNewFixtures + totalDuplication;
         qualityTeam: allValues.qualityTeam,
         foundryTeam: allValues.foundryTeam,
         toolingTeam: allValues.toolingTeam,
-        projectOwner: allValues.projectOwner,
         sampleLocation: allValues.sampleLocation,
         productionLocation: allValues.productionLocation,
-
-        requestedBy: allValues.requestedBy,
-        approvedBy: allValues.approvedBy,
+        requestedBy: sessionStorage.getItem('Username') || null,
+        approvedBy: null,
 
         designRequiredDate: allValues.designRequiredDate?.format(
           "YYYY-MM-DD"
@@ -317,7 +368,6 @@ const netFixtures = totalNewFixtures + totalDuplication;
           "YYYY-MM-DD"
         ),
 
-        status: allValues.status,
 
         totalNewFixtures: totalNewFixtures,
         totalDuplication: totalDuplication,
@@ -399,6 +449,7 @@ const netFixtures = totalNewFixtures + totalDuplication;
         message.success('Record created successfully')
         form.resetFields();
         setSelectedRowData(null)
+        navigate('/mes/enquiry')
       }
 
     } catch (error) {
@@ -426,40 +477,35 @@ const netFixtures = totalNewFixtures + totalDuplication;
     const partDetails =
       form.getFieldValue("partDetails") || [];
 
-    const selectedData =
-      partDetails[field.name];
+    const selectedData = partDetails[field.name];
     console.log(selectedData)
     setSelectedRowData(selectedData)
   };
+
+  const handleBack = () => {
+    navigate(-1);
+  };
   return (
     <div style={{
-      background: 'white',
-      backdropFilter: "blur(10px)",
-      borderRadius: 20,
-      boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
-      border: "1px solid rgba(255,255,255,0.5)",
-      marginTop: 10
+
+      marginTop: 64
     }}>
       {/* Source Details */}
       <div style={{ padding: 5 }}>
-        <div style={{ marginTop: 10 }}>
+        {/* <div style={{ marginTop: 10 }}>
           <Button
             icon={<RollbackOutlined />}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              navigate(-1);
-            }}
+            onClick={handleBack}
             style={{
-              backgroundColor: "#c0d4ec",
-              color: "#031f41",
+              backgroundColor: "#997c15",
+              color: "white",
               fontWeight: 600,
               fontSize: 15,
             }}
           >
             Back
           </Button>
-        </div>
+        </div> */}
 
         <Form layout="vertical" form={form} onFinish={handleSubmit}>
           <div style={{ marginTop: 10 }}>
@@ -473,7 +519,7 @@ const netFixtures = totalNewFixtures + totalDuplication;
                 >
                   <DatabaseOutlined
                     style={{
-                      color: "#003b82",
+                      color: "#634f08",
                       fontSize: 30,
                       marginRight: 12,
                     }}
@@ -482,7 +528,7 @@ const netFixtures = totalNewFixtures + totalDuplication;
                     style={{
                       fontSize: 18,
                       fontWeight: 600,
-                      color: "#003b82",
+                      color: "#634f08",
                     }}
                   >
                     Source Details
@@ -491,7 +537,7 @@ const netFixtures = totalNewFixtures + totalDuplication;
               }
               className="section-card"
               headStyle={{
-                backgroundColor: "#c0d4ec",
+                backgroundColor: "#997c159b",
                 color: "#fff",
               }}
             >
@@ -505,13 +551,11 @@ const netFixtures = totalNewFixtures + totalDuplication;
                     rules={[requiredSelectRule("customer")]}
                   >
                     <Select placeholder="Select Customer">
-                      <Option value="CAT">CAT</Option>
-                      <Option value="Ashok Leyland">
-                        Ashok Leyland
-                      </Option>
-                      <Option value="Cummins">
-                        Cummins
-                      </Option>
+                      {customer?.map((item) => (
+    <Option key={item.UserId} value={item.Name}>
+      {item.Name}
+    </Option>
+  ))}
                     </Select>
                   </Form.Item>
                 </Col>
@@ -533,7 +577,7 @@ const netFixtures = totalNewFixtures + totalDuplication;
                     rules={[requiredSelectRule("Fixture owner")]}
                   >
                     <Select>
-                      <Option value="Customer">
+                      <Option value="CUS">
                         Customer
                       </Option>
 
@@ -541,7 +585,7 @@ const netFixtures = totalNewFixtures + totalDuplication;
                         CAL
                       </Option>
 
-                      <Option value="Customer/CAL">
+                      <Option value="CUS/CAL">
                         Customer/CAL
                       </Option>
                     </Select>
@@ -598,91 +642,6 @@ const netFixtures = totalNewFixtures + totalDuplication;
             </Card>
           </div>
 
-
-          {/* <Form.List name="partDetails">
-            {(fields, { add, remove }) => (
-              <>
-                {fields.map(({ key, name }) => (
-                  <div style={{ marginTop: 10 }}>
-                    <Card
-                      title={
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                          }}
-                        >
-                          <BuildOutlined
-                            style={{
-                              color: "#003b82",
-                              fontSize: 30,
-                              marginRight: 12,
-                            }}
-                          />
-                          <span
-                            style={{
-                              fontSize: 18,
-                              fontWeight: 600,
-                              color: "#003b82",
-                            }}
-                          >
-                            Part Details
-                          </span>
-                        </div>
-                      }
-                      className="section-card"
-                      headStyle={{
-                        backgroundColor: "#c0d4ec",
-                        color: "#fff",
-                      }}
-                      extra={
-                        <Button
-                          type="primary"
-                          icon={<PlusOutlined />}
-                          onClick={() =>
-                            add({
-                              siNo: fields.length + 1,
-                              drawingNumberRev: "",
-                              calDrgCodeRev: "",
-                              developmentType: "",
-                              material: "Cast Iron",
-                              castingType: "GDC",
-                              noOfOperation: null,
-                              weightKg: null,
-                              outerSize: "",
-                            })
-                          }
-                        >
-                          Add Row
-                        </Button>
-                      }
-                    >
-                      <Table
-                        rowKey="key"
-                        columns={[
-                          ...columns,
-                          {
-                            title: "Action",
-                            render: (_, field) => (
-                              <Button
-                                danger
-                                onClick={() => remove(field.name)}
-                              >
-                                Delete
-                              </Button>
-                            ),
-                          },
-                        ]}
-                        dataSource={fields}
-                        pagination={false}
-                      />
-                    </Card>
-                  </div>
-                ))}
-              </>
-            )}
-          </Form.List> */}
-
           <div style={{ marginTop: 10 }}>
             <Form.List name="partDetails">
               {(fields, { add, remove }) => (
@@ -696,7 +655,7 @@ const netFixtures = totalNewFixtures + totalDuplication;
                     >
                       <BuildOutlined
                         style={{
-                          color: "#003b82",
+                          color: "#634f08",
                           fontSize: 30,
                           marginRight: 12,
                         }}
@@ -705,7 +664,7 @@ const netFixtures = totalNewFixtures + totalDuplication;
                         style={{
                           fontSize: 18,
                           fontWeight: 600,
-                          color: "#003b82",
+                          color: "#634f08",
                         }}
                       >
                         Part Details
@@ -728,12 +687,13 @@ const netFixtures = totalNewFixtures + totalDuplication;
                           outerSize: "",
                         })
                       }
+                      style={{ backgroundColor: "#997c15", borderColor: "#997c15", color: "#fff" }}
                     >
                       Add Row
                     </Button>
                   }
                   headStyle={{
-                    backgroundColor: "#c0d4ec",
+                    backgroundColor: "#997c159b",
                     color: "#fff",
                   }}
                 >
@@ -805,384 +765,335 @@ const netFixtures = totalNewFixtures + totalDuplication;
                     Team, Approval & Fixture Summary
                   </div>
                 }
+
                 key="0"
               >
-                <Card>
-                  <Row gutter={[16, 16]}>
-                    {/* Team Information */}
-                    <Col xs={24} xl={10}>
 
-                      <Card
-                        title={
-                          <div
+                <Row gutter={[16, 16]}>
+                  {/* Team Information */}
+                  <Col xs={24} xl={10}>
+
+                    <Card
+                      title={
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          <TeamOutlined
                             style={{
-                              display: "flex",
-                              alignItems: "center",
+                              color: "#634f08",
+                              fontSize: 30,
+                              marginRight: 12,
+                            }}
+                          />
+                          <span
+                            style={{
+                              fontSize: 18,
+                              fontWeight: 600,
+                              color: "#634f08",
                             }}
                           >
-                            <TeamOutlined
-                              style={{
-                                color: "#003b82",
-                                fontSize: 30,
-                                marginRight: 12,
-                              }}
+                            Development Information
+                          </span>
+                        </div>
+                      }
+                      className="section-card"
+                      headStyle={{
+                        backgroundColor: "#997c159b",
+                        color: "#fff",
+                      }}
+                    >
+                      <Row gutter={[12, 12]}>
+                        <Col xs={24} sm={6}>
+                          <Form.Item
+                            label="Production Team"
+                            name="productionTeam"
+                            initialValue={null}
+                          >
+                            <Select
+                              placeholder="Select Production Team"
+                              allowClear
+                              options={[
+                                { value: "team_a", label: "Team A" },
+                                { value: "team_b", label: "Team B" },
+                                { value: "team_c", label: "Team C" },
+                              ]}
                             />
-                            <span
-                              style={{
-                                fontSize: 18,
-                                fontWeight: 600,
-                                color: "#003b82",
-                              }}
-                            >
-                              Team Information
-                            </span>
-                          </div>
-                        }
-                        className="section-card"
-                        headStyle={{
-                          backgroundColor: "#c0d4ec",
-                          color: "#fff",
-                        }}
-                      >
-                        <Row gutter={[12, 12]}>
-                          <Col xs={24} sm={8}>
-                            <Form.Item
-                              label="Project Owner"
-                              name="projectOwner"
-                              rules={[requiredRule("Owner of Project")]}
-                            >
-                              <Select>
-                                <Option value="Customer">
-                                  Customer
-                                </Option>
+                          </Form.Item>
+                        </Col>
+                        <Col xs={24} md={6}>
+                          <Form.Item
+                            label="Tooling Team"
+                            name="toolingTeam"
+                            initialValue={null}
+                          >
+                            <Select
+                              placeholder="Select Tooling Team"
+                              allowClear
+                              options={[
+                                { value: "tooling_1", label: "Tooling Team 1" },
+                                { value: "tooling_2", label: "Tooling Team 2" },
+                                { value: "tooling_3", label: "Tooling Team 3" },
+                              ]}
+                            />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={24} sm={6}>
+                          {/* <Col xs={24} md={6}> */}
+                          <Form.Item
+                            label="Foundry Team"
+                            name="foundryTeam"
+                            initialValue={null}
+                          >
+                            <Select
+                              placeholder="Select Foundry Team"
+                              allowClear
+                              options={[
+                                { value: "foundry_1", label: "Foundry Team 1" },
+                                { value: "foundry_2", label: "Foundry Team 2" },
+                                { value: "foundry_3", label: "Foundry Team 3" },
+                              ]}
+                            />
+                          </Form.Item>
+                          {/* </Col> */}
+                        </Col>
 
-                                <Option value="CAL">
-                                  CAL
-                                </Option>
 
-                                <Option value="Customer/CAL">
-                                  Customer/CAL
-                                </Option>
-                              </Select>
-                            </Form.Item>
-                          </Col>
 
-                          <Col xs={24} sm={8}>
-                            <Form.Item
-                              label="Production Team"
-                              name="productionTeam"
-                              initialValue={null}
-                            >
-                              <Select />
-                            </Form.Item>
-                          </Col>
+                        <Col xs={24} sm={6}>
+                          <Form.Item
+                            label="Quality Team"
+                            name="qualityTeam"
+                            initialValue={null}
+                          >
+                            <Select
+                              placeholder="Select Quality Team"
+                              allowClear
+                              options={[
+                                { value: "quality_1", label: "Quality Team 1" },
+                                { value: "quality_2", label: "Quality Team 2" },
+                                { value: "quality_3", label: "Quality Team 3" },
+                              ]}
+                            />
+                          </Form.Item>
+                        </Col>
 
-                          <Col xs={24} sm={8}>
-                            <Form.Item
-                              label="Quality Team"
-                              name="qualityTeam"
-                              initialValue={null}
-                            >
-                              <Select />
-                            </Form.Item>
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]}>
-                          <Col xs={24} md={6}>
-                            <Form.Item
-                              label="Foundry Team"
-                              name="foundryTeam"
-                              initialValue={null}
-                            >
-                              <Select />
-                            </Form.Item>
-                          </Col>
+                      </Row>
+                      <Row gutter={[12, 12]}>
 
-                          <Col xs={24} md={6}>
-                            <Form.Item
-                              label="Tooling Team"
-                              name="toolingTeam"
-                              initialValue={null}
-                            >
-                              <Select />
-                            </Form.Item>
-                          </Col>
+                        <Col xs={24} md={12}>
+                          <Form.Item
+                            label="Sample Location"
+                            name="sampleLocation"
+                            rules={[requiredRule("Sample Location")]}
+                          >
+                            <Input />
+                          </Form.Item>
+                        </Col>
 
-                          <Col xs={24} md={6}>
-                            <Form.Item
-                              label="Sample Location"
-                              name="sampleLocation"
-                              rules={[requiredRule("Sample Location")]}
-                            >
-                              <Input />
-                            </Form.Item>
-                          </Col>
+                        <Col xs={24} md={12}>
+                          <Form.Item
+                            label="Production Location"
+                            name="productionLocation"
+                            rules={[requiredRule("Production Location")]}
+                          >
+                            <Input />
+                          </Form.Item>
+                        </Col>
+                      </Row>
 
-                          <Col xs={24} md={6}>
-                            <Form.Item
-                              label="Production Location"
-                              name="productionLocation"
-                              rules={[requiredRule("Production Location")]}
-                            >
-                              <Input />
-                            </Form.Item>
-                          </Col>
-                        </Row>
+                    </Card>
+                  </Col>
 
-                      </Card>
-                    </Col>
-
-                    {/* Request & Approval */}
-                    <Col xs={24} xl={8}>
-                      <Card
-                        title={
-                          <div
+                  {/* Request & Approval */}
+                  <Col xs={24} xl={8}>
+                    <Card
+                      title={
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          <CheckCircleOutlined
                             style={{
-                              display: "flex",
-                              alignItems: "center",
+                              color: "#634f08",
+                              fontSize: 30,
+                              marginRight: 12,
+                            }}
+                          />
+                          <span
+                            style={{
+                              fontSize: 18,
+                              fontWeight: 600,
+                              color: "#634f08",
                             }}
                           >
-                            <CheckCircleOutlined
-                              style={{
-                                color: "#003b82",
-                                fontSize: 30,
-                                marginRight: 12,
-                              }}
+                            Target Date
+                          </span>
+                        </div>
+                      }
+                      className="section-card"
+                      headStyle={{
+                        backgroundColor: "#997c159b",
+                        color: "#fff",
+                      }}
+                    >
+
+
+                      <Row gutter={[12, 12]}>
+                        <Col xs={24} sm={8}>
+                          <Form.Item
+                            label="Design Required Date"
+                            name="designRequiredDate"
+                            rules={[requiredSelectRule("Design Required Date")]}
+                          >
+                            <DatePicker
+                              style={{ width: "100%" }}
                             />
-                            <span
-                              style={{
-                                fontSize: 18,
-                                fontWeight: 600,
-                                color: "#003b82",
-                              }}
-                            >
-                              Request & Approval
-                            </span>
-                          </div>
-                        }
-                        className="section-card"
-                        headStyle={{
-                          backgroundColor: "#c0d4ec",
-                          color: "#fff",
-                        }}
-                      >
+                          </Form.Item>
+                        </Col>
 
-                        <Row gutter={[12, 12]}>
-                          <Col xs={24} sm={8}>
-                            <Form.Item
-                              label="Requested By"
-                              name="requestedBy"
-                              rules={[requiredSelectRule("Requested Name")]}
-                            >
-                              <Select>
-                                <Option value="Customer">
-                                  Customer
-                                </Option>
+                        <Col xs={24} sm={8}>
+                          <Form.Item
+                            label="Fixture Required Date"
+                            name="fixtureRequiredDate"
+                            rules={[requiredSelectRule("Fixture Required Date")]}
+                          >
+                            <DatePicker
+                              style={{ width: "100%" }}
+                            />
+                          </Form.Item>
+                        </Col>
 
-                                <Option value="CAL">
-                                  CAL
-                                </Option>
+                        <Col xs={24} sm={8}>
+                          <Form.Item
+                            label="Sample Submission Date"
+                            name="sampleSubmissionDate"
+                            rules={[requiredSelectRule("Sample Submission Date")]}
+                          >
+                            <DatePicker
+                              style={{ width: "100%" }}
+                            />
+                          </Form.Item>
+                        </Col>
+                      </Row>
+                    </Card>
+                  </Col>
 
-                                <Option value="Customer/CAL">
-                                  Customer/CAL
-                                </Option>
-                              </Select>
-                            </Form.Item>
-                          </Col>
+                  {/* Fixture Summary */}
 
-                          <Col xs={24} sm={8}>
-                            <Form.Item
-                              label="Approved By"
-                              name="approvedBy"
-                              rules={[requiredSelectRule("Approved Name")]}
-                            >
-                              <Select>
-                                <Option value="Customer">
-                                  Customer
-                                </Option>
-
-                                <Option value="CAL">
-                                  CAL
-                                </Option>
-
-                                <Option value="Customer/CAL">
-                                  Customer/CAL
-                                </Option>
-                              </Select>
-                            </Form.Item>
-                          </Col>
-
-                          <Col xs={24} sm={8}>
-                            <Form.Item
-                              label="Status"
-                              name="status"
-                              rules={[requiredSelectRule("Status")]}
-                            >
-                              <Select>
-                                <Option value="Pending">
-                                  Pending
-                                </Option>
-                                <Option value="Approved">
-                                  Approved
-                                </Option>
-                                <Option value="Rejected">
-                                  Rejected
-                                </Option>
-                              </Select>
-                            </Form.Item>
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]}>
-                          <Col xs={24} sm={8}>
-                            <Form.Item
-                              label="Design Required Date"
-                              name="designRequiredDate"
-                              rules={[requiredSelectRule("Design Required Date")]}
-                            >
-                              <DatePicker
-                                style={{ width: "100%" }}
-                              />
-                            </Form.Item>
-                          </Col>
-
-                          <Col xs={24} sm={8}>
-                            <Form.Item
-                              label="Fixture Required Date"
-                              name="fixtureRequiredDate"
-                              rules={[requiredSelectRule("Fixture Required Date")]}
-                            >
-                              <DatePicker
-                                style={{ width: "100%" }}
-                              />
-                            </Form.Item>
-                          </Col>
-
-                          <Col xs={24} sm={8}>
-                            <Form.Item
-                              label="Sample Submission Date"
-                              name="sampleSubmissionDate"
-                              rules={[requiredSelectRule("Sample Submission Date")]}
-                            >
-                              <DatePicker
-                                style={{ width: "100%" }}
-                              />
-                            </Form.Item>
-                          </Col>
-                        </Row>
-                      </Card>
-                    </Col>
-
-                    {/* Fixture Summary */}
-
-                    <Col xs={24} xl={6}>
-                      <Card
-                        title={
-                          <div
+                  <Col xs={24} xl={6}>
+                    <Card
+                      title={
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          <ToolOutlined
                             style={{
-                              display: "flex",
-                              alignItems: "center",
+                              color: "#634f08",
+                              fontSize: 30,
+                              marginRight: 12,
+                            }}
+                          />
+                          <span
+                            style={{
+                              fontSize: 18,
+                              fontWeight: 600,
+                              color: "#634f08",
                             }}
                           >
-                            <ToolOutlined
-                              style={{
-                                color: "#003b82",
-                                fontSize: 30,
-                                marginRight: 12,
-                              }}
-                            />
-                            <span
-                              style={{
-                                fontSize: 18,
-                                fontWeight: 600,
-                                color: "#003b82",
-                              }}
-                            >
-                              Fixture Summary
-                            </span>
-                          </div>
-                        }
-                        headStyle={{
-                          backgroundColor: "#c0d4ec",
-                          color: "#fff",
-                        }}
-                        className="section-card"
-                      >
-                        <Row gutter={[12, 12]}>
-                          <Col span={24} sm={8}>
-                            <Form.Item shouldUpdate noStyle>
-                              {({ getFieldValue }) => {
-                                const fixtureSetups = getFieldValue("fixtureSetups") || [];
+                            Fixture Summary
+                          </span>
+                        </div>
+                      }
+                      headStyle={{
+                        backgroundColor: "#997c159b",
+                        color: "#fff",
+                      }}
+                      className="section-card"
+                    >
+                      <Row gutter={[12, 12]}>
+                        <Col span={24} sm={8}>
+                          <Form.Item shouldUpdate noStyle>
+                            {({ getFieldValue }) => {
+                              const fixtureSetups = getFieldValue("fixtureSetups") || [];
 
-                                const totalNewFixtures = fixtureSetups.reduce(
-                                  (sum, item) => sum + (Number(item?.newFixtures) || 0),
-                                  0
-                                );
+                              const totalNewFixtures = fixtureSetups.reduce(
+                                (sum, item) => sum + (Number(item?.newFixtures) || 0),
+                                0
+                              );
 
-                                return (
-                                  <Card className="summary-card new-fixture-card">
-                                    <Statistic
-                                      title="Total New Fixtures"
-                                      value={totalNewFixtures}
-                                    />
-                                  </Card>
-                                );
-                              }}
-                            </Form.Item>
-                          </Col>
+                              return (
+                                <Card className="summary-card new-fixture-card">
+                                  <Statistic
+                                    title="New Fixtures"
+                                    value={totalNewFixtures}
+                                  />
+                                </Card>
+                              );
+                            }}
+                          </Form.Item>
+                        </Col>
 
-                          <Col span={24} sm={8}>
-                            <Form.Item shouldUpdate noStyle>
-                              {({ getFieldValue }) => {
-                                const fixtureSetups = getFieldValue("fixtureSetups") || [];
+                        <Col span={24} sm={8}>
+                          <Form.Item shouldUpdate noStyle>
+                            {({ getFieldValue }) => {
+                              const fixtureSetups = getFieldValue("fixtureSetups") || [];
 
-                                const totalDuplication = fixtureSetups.reduce(
-                                  (sum, item) => sum + (Number(item?.duplication) || 0),
-                                  0
-                                );
+                              const totalDuplication = fixtureSetups.reduce(
+                                (sum, item) => sum + (Number(item?.duplication) || 0),
+                                0
+                              );
 
-                                return (
-                                  <Card className="summary-card duplication-card">
-                                    <Statistic
-                                      title="Total Duplication"
-                                      value={totalDuplication}
-                                    />
-                                  </Card>
-                                );
-                              }}
-                            </Form.Item>
-                          </Col>
+                              return (
+                                <Card className="summary-card duplication-card">
+                                  <Statistic
+                                    title="Duplication"
+                                    value={totalDuplication}
+                                  />
+                                </Card>
+                              );
+                            }}
+                          </Form.Item>
+                        </Col>
 
-                          <Col span={24} sm={8}>
-                            <Form.Item shouldUpdate noStyle>
-                              {({ getFieldValue }) => {
-                                const fixtureSetups = getFieldValue("fixtureSetups") || [];
+                        <Col span={24} sm={8}>
+                          <Form.Item shouldUpdate noStyle>
+                            {({ getFieldValue }) => {
+                              const fixtureSetups = getFieldValue("fixtureSetups") || [];
 
-                                const totalNewFixtures = fixtureSetups.reduce(
-                                  (sum, item) => sum + (Number(item?.newFixtures) || 0),
-                                  0
-                                );
+                              const totalNewFixtures = fixtureSetups.reduce(
+                                (sum, item) => sum + (Number(item?.newFixtures) || 0),
+                                0
+                              );
 
-                                const totalDuplication = fixtureSetups.reduce(
-                                  (sum, item) => sum + (Number(item?.duplication) || 0),
-                                  0
-                                );
+                              const totalDuplication = fixtureSetups.reduce(
+                                (sum, item) => sum + (Number(item?.duplication) || 0),
+                                0
+                              );
 
-                                return (
-                                  <Card className="summary-card net-card">
-                                    <Statistic
-                                      title="Net Fixtures"
-                                      value={totalNewFixtures + totalDuplication}
-                                    />
-                                  </Card>
-                                );
-                              }}
-                            </Form.Item>
-                          </Col>
-                        </Row>
-                      </Card>
-                    </Col>
-                  </Row>
-                </Card>
+                              return (
+                                <Card className="summary-card net-card">
+                                  <Statistic
+                                    title="Total Fixtures"
+                                    value={totalNewFixtures + totalDuplication}
+                                  />
+                                </Card>
+                              );
+                            }}
+                          </Form.Item>
+                        </Col>
+                      </Row>
+                    </Card>
+                  </Col>
+                </Row>
+
               </Panel>
             </Collapse>
           </div>
@@ -1221,7 +1132,7 @@ const netFixtures = totalNewFixtures + totalDuplication;
               type="primary"
               size="large"
               htmlType="submit"
-
+              style={{ backgroundColor: "#997c15", borderColor: "#997c15", color: "#fff" }}
             >
               Submit Request
             </Button>
