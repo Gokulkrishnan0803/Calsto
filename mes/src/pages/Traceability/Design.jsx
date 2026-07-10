@@ -544,7 +544,7 @@ export default function Design() {
                             [record.FixtureSetupId]: value,
                         }))
                     }
-                    disabled={selectedRow?.NewFixture == "Raised" || selectedRow?.NewFixture == "Rejected" || selectedRow?.NewFixture == "Requested"}
+                    disabled={selectedRow?.NewFixture == "Raised" || selectedRow?.NewFixture == "Rejected" || selectedRow?.NewFixture == "Requested" || role == "Admin1" || role == "Admin"}
                 >
                     <Select.Option value="John">John</Select.Option>
                     <Select.Option value="David">David</Select.Option>

@@ -29,6 +29,7 @@ import Logo from '../../../public/images/image (13).png';
 import * as signalR from "@microsoft/signalr";
 import { getdbStatus } from "../../services/api";
 import { io } from "socket.io-client";
+import NotificationCenter from "./NotificationCenter"; // <-- new: bell dropdown, adjust path to wherever you save it
 import {
   LayoutGrid, Boxes, Layers, Clock, CheckCircle2, XCircle, Wrench, Users,
   FileSignature, MapPin, Building2, Inbox, Bell, Settings, ChevronDown,
@@ -61,27 +62,7 @@ const Navbar = () => {
   const role = sessionStorage.getItem("role")?.trim();
   const isAdmin = username === "Admin1";
   const isRole = role === "level3";
-  // useEffect(() => {
-  //   const connection = new signalR.HubConnectionBuilder()
-  //     .withUrl("https://localhost:5001/dbStatusHub")
-  //     .withAutomaticReconnect()
-  //     .build();
 
-  //   connection
-  //     .start()
-  //     .then(() => {
-  //       console.log("SignalR Connected");
-  //     })
-  //     .catch(err => console.error(err));
-
-  //   connection.on("DatabaseStatus", (status) => {
-  //     setConnected(status);
-  //   });
-
-  //   return () => {
-  //     connection.stop();
-  //   };
-  // }, []);
   const {
     token: { colorBgContainer, borderRadiusLG },
   } = theme.useToken();
@@ -92,25 +73,6 @@ const Navbar = () => {
     sessionStorage.getItem("access-token")
   );
   const UserName = sessionStorage.getItem('username') || 'User';
-
-  // const db = async () => {
-  //   try {
-  //     const status = await getdbStatus();
-
-  //     console.log(status); // Check what is returned
-
-  //     console.log(status.data.connected); // If getdbStatus returns axios response
-
-  //     setConnected(status.data.connected);
-  //   } catch (err) {
-  //     console.log(err);
-  //   }
-  // };
-  // useEffect(()=>{
-  //   db()
-  // },[])
-
-
 
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
@@ -151,11 +113,6 @@ const Navbar = () => {
       ]
       : []),
 
-    // {
-    //   label: "Fixtures",
-    //   icon: Boxes,
-    //   path: "/mes/add1",
-    // },
     {
       label: "Enquiry",
       icon: Inbox,
@@ -170,21 +127,11 @@ const Navbar = () => {
         },
       ]
       : []),
-    // {
-    //   label: "Reports",
-    //   icon: FileBarChart2,
-    //   path: "/mes/view",
-    // },
     {
       label: "Design",
       icon: FileBarChart2,
       path: "/mes/design",
     },
-    // {
-    //   label: "Master",
-    //   icon: FileBarChart2,
-    //   path: "/mes/master",
-    // },
   ];
 
   const handleMenuClick = (e) => {
@@ -199,29 +146,8 @@ const Navbar = () => {
     let selectedMenu = null;
     let breadcrumb = [{ title: "Home" }];
 
-    ;
-
-
-
     setBreadcrumbItems(breadcrumb);
 
-    // if (selectedMenu?.route) {
-    //   navigate(`/${selectedMenu.route}`, {
-    //     state: {
-    //       viewsName: selectedMenu.viewsName,
-    //       projectDetails: selectedMenu.projectDetails,
-    //     },
-    //   });
-    // }
-    // if (selectedMenu?.path) {
-
-    //   if (selectedItem.path === "/") {
-    //     sessionStorage.clear();
-    //   }
-
-    //   navigate(selectedItem.path);
-
-    // }
     if (isMobile) {
       setDrawerVisible(false);
     }
@@ -252,8 +178,6 @@ const Navbar = () => {
     },
   ];
 
-
-
   const formatDate = () => {
     return currentTime.toLocaleDateString("en-IN", {
       day: "2-digit",
@@ -268,6 +192,16 @@ const Navbar = () => {
       minute: "2-digit",
       hour12: true
     });
+  };
+
+  // Fired when a notification is clicked in the bell dropdown —
+  // route the user to the relevant fixture request based on notif type.
+  const handleNotificationNavigate = (notification) => {
+    if (notification.type === "raised" || notification.type === "due_soon") {
+      navigate("/mes/design-acceptance");
+    } else if (notification.type === "accepted" || notification.type === "rejected") {
+      navigate("/mes/add1");
+    }
   };
 
   return (
@@ -293,14 +227,6 @@ const Navbar = () => {
           boxShadow: "0 4px 20px rgba(0,0,0,0.12)",
         }}
       >
-        {/* <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            justifyContent: 'space-between'
-          }}
-        > */}
         <div style={{ gap: 5, display: 'flex' }}>
           <div>
             <img
@@ -334,7 +260,7 @@ const Navbar = () => {
           </div>
         </div>
 
-        <div className={screens.lg ? "cs-nav" : "bottom-tabs"} style={{ display: 'flex', gap: 50}}>
+        <div className={screens.lg ? "cs-nav" : "bottom-tabs"} style={{ display: 'flex', gap: 50 }}>
           {NAV.map((n) => (
             <div
               key={n.label}
@@ -349,12 +275,27 @@ const Navbar = () => {
         </div>
 
 
-        <div style={{ display: 'flex' }}>
+        <div style={{ display: 'flex', alignItems: 'center' }}>
 
           <div style={{ fontWeight: 'bold', color: "#997c15", marginRight: 10 }}>
             <Tag color={isOnline ? "#997c15" : "red"} >
               {isOnline ? "Online" : "Offline"}
             </Tag>
+          </div>
+          <div
+            style={{
+              marginRight: 8,
+              border: "1px solid #E5E7EB",
+              borderRadius: "50%",
+              background:
+                "linear-gradient(135deg,#E9C687,#C9A05C,#9C7A3C)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              // color:"white"
+            }}
+          >
+            <NotificationCenter onNavigate={handleNotificationNavigate} />
           </div>
           <div style={{
             display: 'flex',
@@ -412,6 +353,12 @@ const Navbar = () => {
             )}
 
           </div>
+
+          {/* --- Notification bell, wired to NotificationCenter --- */}
+          {/* <div style={{ marginRight: 8 }}>
+            <NotificationCenter onNavigate={handleNotificationNavigate} />
+          </div> */}
+
           <div>
             <Dropdown
               menu={{ items, onClick: handleMenuClick }}
@@ -435,18 +382,16 @@ const Navbar = () => {
             </Dropdown>
           </div>
         </div>
-        {/* </div> */}
       </Header>
 
 
       <Content
-  style={{
-    // marginTop: 64, // Header height
-    paddingBottom: !screens.lg ? 80 : 0, // Space for bottom navbar
-    minHeight: "100vh",
-    overflow: "auto",
-  }}
->
+        style={{
+          paddingBottom: !screens.lg ? 80 : 0, // Space for bottom navbar
+          minHeight: "100vh",
+          overflow: "auto",
+        }}
+      >
         <App />
       </Content>
     </Layout >
@@ -454,520 +399,3 @@ const Navbar = () => {
 };
 
 export default Navbar;
-
-
-
-
-
-
-
-
-
-
-
-
-// import React, { useEffect, useState } from "react";
-// import {
-//   Layout,
-//   Menu,
-//   Drawer,
-//   Grid,
-//   theme,
-//   Button,
-//   Breadcrumb,
-//   Dropdown, Avatar, Tag, Badge
-// } from "antd";
-
-// import {
-//   PlusOutlined,
-//   MenuFoldOutlined,
-//   MenuUnfoldOutlined,
-//   LogoutOutlined,
-//   IdcardOutlined,
-//   FolderOutlined,
-//   AppstoreOutlined,
-//   CalendarOutlined,
-//   ClockCircleOutlined,
-//   DatabaseOutlined,
-//   FileTextOutlined,
-//   BarChartOutlined,
-//   BellOutlined,
-//   SettingOutlined,
-//   DownOutlined,
-// } from "@ant-design/icons";
-// import * as Icons from "@ant-design/icons";
-// // import { useNavigate } from "react-router-dom";
-// import { TabViews } from "../../../../container/src/service/api";
-// import App from "../../App";
-// import Logo from '../../../public/images/image (13).png';
-// import * as signalR from "@microsoft/signalr";
-// import { getdbStatus } from "../../services/api";
-// import { io } from "socket.io-client";
-
-// const { Header, Sider, Content } = Layout;
-// const { useBreakpoint } = Grid;
-// import {
-//   LayoutGrid, Boxes, Layers, Clock, CheckCircle2, XCircle, Wrench, Users,
-//   FileSignature, MapPin, Building2, Inbox, Bell, Settings, ChevronDown,
-//   RefreshCw, ClipboardList, FileBarChart2, Ruler,
-// } from "lucide-react";
-// const Navbar = ({ onNavigate }) => {
-//   // const navigate = useNavigate();
-//   const screens = useBreakpoint();
-//   // const socket = io("http://10.1.0.131:4001");
-
-//   const [menuList, setMenuList] = useState([]);
-//   const [selectedKey, setSelectedKey] = useState("");
-//   const [openKeys, setOpenKeys] = useState([]);
-//   const [collapsed, setCollapsed] = useState(true);
-//   const [drawerVisible, setDrawerVisible] = useState(false);
-//   const [breadcrumbItems, setBreadcrumbItems] = useState([
-//     { title: "Home" },
-//   ]);
-//   const [selectedMenu, setSelectedMenu] = useState(null);
-//   const [currentTime, setCurrentTime] = useState(new Date());
-//   const [connected, setConnected] = useState(false);
-
-//   // useEffect(() => {
-//   //   const connection = new signalR.HubConnectionBuilder()
-//   //     .withUrl("https://localhost:5001/dbStatusHub")
-//   //     .withAutomaticReconnect()
-//   //     .build();
-
-//   //   connection
-//   //     .start()
-//   //     .then(() => {
-//   //       console.log("SignalR Connected");
-//   //     })
-//   //     .catch(err => console.error(err));
-
-//   //   connection.on("DatabaseStatus", (status) => {
-//   //     setConnected(status);
-//   //   });
-
-//   //   return () => {
-//   //     connection.stop();
-//   //   };
-//   // }, []);
-//   const {
-//     token: { colorBgContainer, borderRadiusLG },
-//   } = theme.useToken();
-
-//   const isMobile = !screens.md;
-
-//   const [Token, setToken] = useState(
-//     sessionStorage.getItem("access-token")
-//   );
-//   const UserName = sessionStorage.getItem('username') || 'User';
-
-//   // const db = async () => {
-//   //   try {
-//   //     const status = await getdbStatus();
-
-//   //     console.log(status); // Check what is returned
-
-//   //     console.log(status.data.connected); // If getdbStatus returns axios response
-
-//   //     setConnected(status.data.connected);
-//   //   } catch (err) {
-//   //     console.log(err);
-//   //   }
-//   // };
-//   // useEffect(()=>{
-//   //   db()
-//   // },[])
-
-
-
-//   const [isOnline, setIsOnline] = useState(navigator.onLine);
-//   const [active, setActive] = useState("Dashboard");
-
-//   useEffect(() => {
-//     const handleOnline = () => {
-//       console.log("Internet Connected");
-//       setIsOnline(true);
-//     };
-
-//     const handleOffline = () => {
-//       console.log("Internet Disconnected");
-//       setIsOnline(false);
-//     };
-
-//     window.addEventListener("online", handleOnline);
-//     window.addEventListener("offline", handleOffline);
-
-//     return () => {
-//       window.removeEventListener("online", handleOnline);
-//       window.removeEventListener("offline", handleOffline);
-//     };
-//   }, []);
-//   // const getViews = async () => {
-//   //   try {
-//   //     const user = sessionStorage.getItem("username");
-
-//   //     const response = await TabViews();
-
-//   //     console.log("API RESPONSE :", response.data.data);
-
-//   //     const formattedMenu = response.data.data.map((item) => ({
-//   //       key: String(item.Id),
-
-//   //       label: item.TabName,
-
-//   //       icon: React.createElement(
-//   //         Icons[item.Icon] || Icons.FolderOutlined
-//   //       ),
-
-//   //       route:
-//   //         item.subMenus?.length > 0
-//   //           ? undefined
-//   //           : "projects",
-
-//   //       viewsName: item.ViewsName,
-//   //       projectDetails: item.ProjectDetails,
-
-//   //       children:
-//   //         item.subMenus?.length > 0
-//   //           ? item.subMenus.map((sub) => ({
-
-//   //             key: String(sub.Menu_id),
-
-//   //             label: sub?.label,
-
-//   //             icon: React.createElement(
-//   //               Icons[item.Icon] || Icons.FolderOutlined
-//   //             ),
-
-//   //             route: "projects",
-
-//   //             viewsName: sub?.viewName,
-//   //             projectDetails: sub?.projectDetails,
-
-//   //             parentKey: String(item.Id),
-//   //           }))
-//   //           : undefined,
-//   //     }));
-
-//   //     if (user === "admin") {
-//   //       formattedMenu.push({
-//   //         key: "add",
-//   //         label: "Add",
-//   //         icon: <PlusOutlined />,
-//   //         route: "add",
-//   //       });
-//   //     }
-
-//   //     setMenuList(formattedMenu);
-
-//   //     if (formattedMenu.length > 0) {
-//   //       let selectedMenu = formattedMenu[0];
-//   //       setSelectedMenu(selectedMenu);
-//   //       // setSelectedKey(selectedMenu.key);
-//   //       let breadcrumb = [{ title: "Home" }];
-
-//   //       if (selectedMenu.children?.length > 0) {
-//   //         setOpenKeys([selectedMenu.key]);
-
-//   //         breadcrumb.push({
-//   //           title: selectedMenu.label,
-//   //         });
-
-//   //         selectedMenu = selectedMenu.children[0];
-
-//   //         breadcrumb.push({
-//   //           title: selectedMenu.label,
-//   //         });
-//   //       } else {
-//   //         breadcrumb.push({
-//   //           title: selectedMenu.label,
-//   //         });
-//   //       }
-
-//   //       setBreadcrumbItems(breadcrumb);
-//   //       setSelectedKey(selectedMenu.key);
-
-//   //       if (selectedMenu.route) {
-//   //         navigate(`/${selectedMenu.route}`, {
-//   //           state: {
-//   //             viewsName: selectedMenu.viewsName,
-//   //             projectDetails: selectedMenu.projectDetails,
-//   //           },
-//   //         });
-//   //       }
-//   //     }
-//   //   } catch (err) {
-//   //     console.log(err);
-//   //   }
-//   // };
-
-//   // useEffect(() => {
-//   //   getViews();
-//   // }, []);
-
-//   const handleMenuClick = (e) => {
-//     setSelectedKey(e.key);
-//     if (e.key === "logout") {
-//       sessionStorage.clear();
-
-//       window.location.replace("/");
-
-//       return;
-//     }
-//     let selectedMenu = null;
-//     let breadcrumb = [{ title: "Home" }];
-
-//     ;
-
-
-
-//     setBreadcrumbItems(breadcrumb);
-
-//     // if (selectedMenu?.route) {
-//     //   navigate(`/${selectedMenu.route}`, {
-//     //     state: {
-//     //       viewsName: selectedMenu.viewsName,
-//     //       projectDetails: selectedMenu.projectDetails,
-//     //     },
-//     //   });
-//     // }
-//     // if (selectedMenu?.path) {
-
-//     //   if (selectedItem.path === "/") {
-//     //     sessionStorage.clear();
-//     //   }
-
-//     //   navigate(selectedItem.path);
-
-//     // }
-//     if (isMobile) {
-//       setDrawerVisible(false);
-//     }
-//   };
-
-//   if (!Token) {
-//     return <Navigate to="/" replace />;
-//   }
-
-//   const items = [
-//     {
-//       key: "welcome",
-//       label: <span style={{ fontWeight: "bold", cursor: "default" }}>Welcome Back {sessionStorage.getItem("username")}</span>,
-//       disabled: true,
-//     },
-//     {
-//       key: "user_profile",
-//       path: '/usermanagement/profile',
-//       icon: <IdcardOutlined />,
-//       label: "User Profile",
-//     },
-
-//     {
-//       key: "logout",
-//       path: '/',
-//       icon: <LogoutOutlined />,
-//       label: "Logout",
-//     },
-//   ];
-
-
-
-//   const formatDate = () => {
-//     return currentTime.toLocaleDateString("en-IN", {
-//       day: "2-digit",
-//       month: "short",
-//       year: "numeric"
-//     });
-//   };
-//   const NAV = [
-//     { label: "Dashboard", icon: LayoutGrid, active: true },
-//     { label: "Fixtures", icon: Boxes },
-//     { label: "Enquiry", icon: Inbox },
-//     { label: "Design Requests", icon: FileSignature },
-//     { label: "Reports", icon: FileBarChart2 },
-//   ];
-//   const formatTime = () => {
-//     return currentTime.toLocaleTimeString("en-IN", {
-//       hour: "2-digit",
-//       minute: "2-digit",
-//       hour12: true
-//     });
-//   };
-
-//   return (
-//     <Layout
-//       style={{
-//         background:
-//           "linear-gradient(135deg, #f5f7fa 0%, #e4ecfb 100%)",
-//       }}
-//     >
-//       <Header
-//         style={{
-//           position: "fixed",
-//           top: 0,
-//           left: 0,
-//           right: 0,
-//           zIndex: 1000,
-//           background: "#fff",
-//           padding: "0 30px",
-//           display: "flex",
-//           alignItems: "center",
-//           justifyContent: "space-between",
-//           boxShadow: "0 2px 12px rgba(0,0,0,.05)",
-//         }}
-//       >
-//         {/* LEFT */}
-//         <div
-//           style={{
-//             display: "flex",
-//             alignItems: "center",
-//             gap: 35,
-//           }}
-//         >
-//           <div
-//             style={{
-//               fontSize: 30,
-//               fontWeight: 800,
-//               letterSpacing: 1,
-//             }}
-//           >
-//             <span style={{ color: "#111" }}>CAL</span>
-
-//             <span
-//               style={{
-//                 background:
-//                   "linear-gradient(135deg,#E9C687,#C9A05C,#9C7A3C)",
-//                 WebkitBackgroundClip: "text",
-//                 color: "transparent",
-//               }}
-//             >
-//               SHOP
-//             </span>
-//           </div>
-//           <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-//             <span style={{ width: 6, height: 6, borderRadius: "50%" }} />
-//             <span style={{ fontSize: 13.5, fontWeight: 500 }}>{active}</span>
-//           </div>
-//           <div className="cs-nav" style={{ display: "flex", alignItems: "center", gap: 20 }}>
-//             {NAV.map((n) => (
-//               <div key={n.label} className={`cs-navitem ${active === n.label ? "on" : ""}`} onClick={() => setActive(n.label)}>
-//                 <n.icon size={15} strokeWidth={2.2} />
-//                 {n.label}
-//               </div>
-//             ))}
-//           </div>
-//         </div>
-
-//         {/* RIGHT */}
-
-//         <div
-//           style={{
-//             display: "flex",
-//             alignItems: "center",
-//             gap: 22,
-//           }}
-//         >
-//           <div
-//             style={{
-//               textAlign: "right",
-//             }}
-//           >
-//             <div
-//               style={{
-//                 color: "#999",
-//                 fontSize: 11,
-//               }}
-//             >
-//               Today
-//             </div>
-
-//             <div
-//               style={{
-//                 fontWeight: 700,
-//                 fontSize: 13,
-//               }}
-//             >
-//               {formatDate()}
-//             </div>
-//           </div>
-
-//           <Badge dot color="red">
-//             <BellOutlined
-//               style={{
-//                 fontSize: 18,
-//                 cursor: "pointer",
-//               }}
-//             />
-//           </Badge>
-
-//           <SettingOutlined
-//             style={{
-//               fontSize: 18,
-//               cursor: "pointer",
-//             }}
-//           />
-
-//           <Dropdown
-//             menu={{
-//               items,
-//               onClick: handleMenuClick,
-//             }}
-//           >
-//             <div
-//               style={{
-//                 display: "flex",
-//                 alignItems: "center",
-//                 cursor: "pointer",
-//                 gap: 10,
-//               }}
-//             >
-//               <Avatar
-//                 size={38}
-//                 style={{
-//                   background:
-//                     "linear-gradient(135deg,#E9C687,#C9A05C,#9C7A3C)",
-//                   color: "#fff",
-//                   fontWeight: 700,
-//                 }}
-//               >
-//                 {UserName.charAt(0)}
-//               </Avatar>
-
-//               <div>
-//                 <div
-//                   style={{
-//                     fontWeight: 700,
-//                     fontSize: 14,
-//                   }}
-//                 >
-//                   {UserName}
-//                 </div>
-
-//                 <div
-//                   style={{
-//                     color: "#888",
-//                     fontSize: 11,
-//                   }}
-//                 >
-//                   Production Manager • ID 42
-//                 </div>
-//               </div>
-
-//               <DownOutlined
-//                 style={{
-//                   color: "#999",
-//                 }}
-//               />
-//             </div>
-//           </Dropdown>
-//         </div>
-//       </Header>
-
-
-//       <Content>
-//         <App onNavigate={onNavigate} />
-//       </Content>
-//     </Layout >
-//   );
-// };
-
-// export default Navbar;

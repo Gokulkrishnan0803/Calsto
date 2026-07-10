@@ -91,6 +91,9 @@ const ViewFixture = () => {
     //     getFixtureSetup(fixture?.GID)
     //   }, [fixture]);
     useEffect(() => {
+        if(!fixture){
+            navigate('/mes/enquiry')
+        }else{
         getFixtureSetup(fixture?.GID)
         const req = fixture;
 
@@ -116,7 +119,8 @@ const ViewFixture = () => {
             // partDetails: setup.data.requestDetails,
             // fixtureSetups: setup.data.setupData,
         });
-    }, [fixture]);
+        }
+    }, [fixture,navigate]);
 
     useEffect(() => {
         if (requestDetails.length > 0) {
@@ -389,7 +393,7 @@ const ViewFixture = () => {
         }}>
             {/* Source Details */}
             <div style={{ padding: 5 }}>
-                <div style={{ marginTop: 10 }}>
+                {/* <div style={{ marginTop: 10 }}>
                     <Button
                         icon={<RollbackOutlined />}
                         onClick={(e) => navigate(-1)}
@@ -402,7 +406,7 @@ const ViewFixture = () => {
                     >
                         Back
                     </Button>
-                </div>
+                </div> */}
 
                 <Form layout="vertical" form={form} onFinish={handleSubmit}>
                     <div style={{ marginTop: 10 }}>
@@ -634,7 +638,7 @@ const ViewFixture = () => {
                                                             name="foundryTeam"
                                                             initialValue={null}
                                                         >
-                                                            <Select />
+                                                             <Input readOnly/>
                                                         </Form.Item>
                                                         {/* </Col> */}
                                                     </Col>
@@ -645,7 +649,7 @@ const ViewFixture = () => {
                                                             name="productionTeam"
                                                             initialValue={null}
                                                         >
-                                                            <Select />
+                                                            <Input readOnly/>
                                                         </Form.Item>
                                                     </Col>
 
@@ -655,7 +659,7 @@ const ViewFixture = () => {
                                                             name="qualityTeam"
                                                             initialValue={null}
                                                         >
-                                                            <Select />
+                                                            <Input readOnly/>
                                                         </Form.Item>
                                                     </Col>
                                                 </Row>
@@ -668,7 +672,7 @@ const ViewFixture = () => {
                                                             name="toolingTeam"
                                                             initialValue={null}
                                                         >
-                                                            <Select />
+                                                             <Input readOnly/>
                                                         </Form.Item>
                                                     </Col>
 
@@ -678,7 +682,7 @@ const ViewFixture = () => {
                                                             name="sampleLocation"
                                                             rules={[requiredRule("Sample Location")]}
                                                         >
-                                                            <Input />
+                                                            <Input readOnly/>
                                                         </Form.Item>
                                                     </Col>
 
@@ -688,7 +692,7 @@ const ViewFixture = () => {
                                                             name="productionLocation"
                                                             rules={[requiredRule("Production Location")]}
                                                         >
-                                                            <Input />
+                                                            <Input readOnly/>
                                                         </Form.Item>
                                                     </Col>
                                                 </Row>
