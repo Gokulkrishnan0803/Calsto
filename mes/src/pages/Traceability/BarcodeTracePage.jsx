@@ -725,7 +725,7 @@ export default function BarcodeTracePage() {
           <Card
             bordered={false}
             style={{
-              marginTop: 20,
+              // marginTop: 20,
               borderRadius: 16,
               boxShadow: "0 4px 18px rgba(0,0,0,0.08)",
             }}

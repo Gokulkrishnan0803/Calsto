@@ -378,7 +378,7 @@ export default function DesignAcceptance() {
                 dynamicCols.push({
                     headerName: "Action",
                     field: "action",
-                    width: 100,
+                    width: 180,
                     cellStyle: {
                         display: "flex",
                         justifyContent: "center",
@@ -401,24 +401,61 @@ export default function DesignAcceptance() {
                                         Rejected
                                     </Button>
                                     :
-                                    <Button
-                                        size="small"
-                                        icon={<InfoCircleOutlined style={{ fontSize: '16px', color: '#1890ff' }} />}
-                                        style={{
-                                            // backgroundColor: "#52c41a", // Green
-                                            // borderColor: "#52c41a",
-                                            color: "#000",
-                                        }}
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleView(params.data.FixtureSetupId)
-                                            setSelectedRow(params.data);
-                                            setPreviewOpen(true);
-                                            // form.setFieldsValue(params.data);
-                                        }}
-                                    >
-                                        View
-                                    </Button>}
+                                    <>
+                                        <Button
+                                            size="small"
+                                            icon={<PlusOutlined style={{ fontSize: '16px', color: '#1890ff' }} />}
+                                            style={{
+                                                // backgroundColor: "#52c41a", // Green
+                                                // borderColor: "#52c41a",
+                                                color: "#000",
+                                            }}
+                                            disabled={params.data.ProposalCreatedDate}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleView(params.data.FixtureSetupId)
+                                                setSelectedRow(params.data);
+                                                setPreviewOpen(true);
+                                                // form.setFieldsValue(params.data);
+                                            }}
+                                        >
+                                            Create
+                                        </Button>
+                                        <Button
+                                            size="small"
+                                            disabled={!params.data.ProposalCreatedDate}
+                                            icon={
+                                                <EditOutlined
+                                                    style={{
+                                                        fontSize: "16px",
+                                                        color: "white",
+                                                        display: "flex",
+                                                        alignItems: "center",
+                                                    }}
+                                                />
+                                            }
+                                            style={{
+                                                backgroundColor:
+                                                    params.data.NewFixture === "Requested"
+                                                        ? "red"
+                                                        : "#d9d9d9",
+                                                borderColor:
+                                                    params.data.NewFixture === "Requested"
+                                                        ? "red"
+                                                        : "#d9d9d9",
+                                                color: "white",
+                                            }}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleView(params.data.FixtureSetupId)
+                                                setSelectedRow(params.data);
+                                                setPreviewOpen(true);
+                                                // form.setFieldsValue(params.data);
+                                            }}
+                                        >
+                                            Edit
+                                        </Button>
+                                    </>}
 
 
 
@@ -842,14 +879,14 @@ export default function DesignAcceptance() {
                     ProposalId: editingProposal.ProposalId,
                     FixtureSetupId: selectedRow.FixtureSetupId,
                     ProposalDate: values.ProposalDate.format("YYYY-MM-DD"),
-                    ProposalTime: values.ProposalTime.format("HH:mm:ss"),
+                    // ProposalTime: values.ProposalTime.format("HH:mm:ss"),
                     Remarks: values.Remarks,
                 };
             } else {
                 payload = {
                     FixtureSetupId: selectedRow.FixtureSetupId,
                     ProposalDate: values.ProposalDate.format("YYYY-MM-DD"),
-                    ProposalTime: values.ProposalTime.format("HH:mm:ss"),
+                    // ProposalTime: values.ProposalTime.format("HH:mm:ss"),
                     Remarks: values.Remarks,
                 };
             }
@@ -1100,10 +1137,10 @@ export default function DesignAcceptance() {
                                                             ? STATUS_STYLE.rejected.fg
                                                             : STATUS_STYLE.default.fg,
                                                 border: `1px solid ${selectedRow?.NewFixture?.toLowerCase() === "raised"
-                                                        ? STATUS_STYLE.raised.border
-                                                        : selectedRow?.NewFixture?.toLowerCase() === "rejected"
-                                                            ? STATUS_STYLE.rejected.border
-                                                            : STATUS_STYLE.default.border
+                                                    ? STATUS_STYLE.raised.border
+                                                    : selectedRow?.NewFixture?.toLowerCase() === "rejected"
+                                                        ? STATUS_STYLE.rejected.border
+                                                        : STATUS_STYLE.default.border
                                                     }`,
                                             }}
                                         >
@@ -1116,7 +1153,7 @@ export default function DesignAcceptance() {
                         </div>
 
                         {/* Body */}
-                        <div className="review-body" style={{ maxWidth: 1120, margin: "20px auto 40px"}}>
+                        <div className="review-body" style={{ maxWidth: 1120, margin: "20px auto 40px" }}>
                             <Form layout="vertical" form={form} onFinish={handleSubmit} className="cs-form">
                                 <Card
                                     title={<span style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: ink }}>Create Work Start Proposal</span>}
@@ -1179,20 +1216,7 @@ export default function DesignAcceptance() {
                                                         </Form.Item>
                                                     </Col>
 
-                                                    <Col span={12}>
-                                                        <Form.Item
-                                                            label="Proposed Start Time"
-                                                            name="ProposalTime"
-                                                            rules={[{ required: true, message: "Please select proposal time" }]}
-                                                        >
-                                                            <TimePicker
-                                                                style={{ width: "100%" }}
-                                                                format="hh:mm A"
-                                                                use12Hours
-                                                                getPopupContainer={(trigger) => trigger.parentNode}
-                                                            />
-                                                        </Form.Item>
-                                                    </Col>
+
                                                 </Row>
 
                                                 <Form.Item

@@ -102,8 +102,28 @@ const Navbar = () => {
       icon: LayoutGrid,
       path: "/mes/projects",
     },
+    {
+      label: "Project Dashboard",
+      icon: Inbox,
+      path: "/mes/enquiry",
+    },
+    {
+      label: "Design Dashboard",
+      icon: FileBarChart2,
+      path: "/mes/design",
+    },
+  
+    ...(!isAdmin
+      ? [
+        {
+          label: "Design Management",
+          icon: FileSignature,
+          path: "/mes/design-acceptance",
+        },
+      ]
+      : []),
 
-    ...(!isRole
+        ...(!isRole
       ? [
         {
           label: "Fixtures",
@@ -111,27 +131,9 @@ const Navbar = () => {
           path: "/mes/add1",
         },
       ]
-      : []),
+      : [])
 
-    {
-      label: "Enquiry",
-      icon: Inbox,
-      path: "/mes/enquiry",
-    },
-    ...(!isAdmin
-      ? [
-        {
-          label: "Design Requests",
-          icon: FileSignature,
-          path: "/mes/design-acceptance",
-        },
-      ]
-      : []),
-    {
-      label: "Design",
-      icon: FileBarChart2,
-      path: "/mes/design",
-    },
+
   ];
 
   const handleMenuClick = (e) => {
